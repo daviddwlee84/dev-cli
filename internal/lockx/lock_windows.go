@@ -1,6 +1,6 @@
 //go:build windows
 
-package catalog
+package lockx
 
 import (
 	"context"
@@ -11,12 +11,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-type catalogFileLock struct {
+type fileLock struct {
 	file       *os.File
 	overlapped windows.Overlapped
 }
 
-func acquireCatalogFileLock(ctx context.Context, path string) (*catalogFileLock, error) {
+func acquire(ctx context.Context, path string) (*fileLock, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func acquireCatalogFileLock(ctx context.Context, path string) (*catalogFileLock,
 	if err != nil {
 		return nil, err
 	}
-	lock := &catalogFileLock{file: file}
+	lock := &fileLock{file: file}
 	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
 	for {
@@ -51,7 +51,7 @@ func acquireCatalogFileLock(ctx context.Context, path string) (*catalogFileLock,
 	}
 }
 
-func (l *catalogFileLock) Close() error {
+func (l *fileLock) Close() error {
 	unlockErr := windows.UnlockFileEx(windows.Handle(l.file.Fd()), 0, 1, 0, &l.overlapped)
 	return errors.Join(unlockErr, l.file.Close())
 }
