@@ -1168,9 +1168,17 @@ func (m Model) renderDetail() string {
 			"\n  " + styleHelp.Render("enter to track the current branch; no branch/worktree is created · esc to cancel")
 	case modeConfirmClone:
 		r := m.remoteClonePrompt
+		destination := m.remoteCloneDest
+		if destination == "" {
+			destination = r.Repo.Name
+		}
 		return "  " + styleTitle.Render("clone "+r.Repo.FullName) +
-			"\n  to: " + contract(filepath.Join("<project_root>", r.Repo.Name)) +
-			"\n  " + styleHelp.Render("enter clone and stay · o clone and open · esc cancel")
+			"\n  to: " + contract(filepath.Join("<project_root>", filepath.FromSlash(destination))) +
+			"\n  " + styleHelp.Render("enter clone and stay · o clone and open · e edit destination · esc cancel")
+	case modeEditCloneDest:
+		r := m.remoteClonePrompt
+		return "  " + styleTitle.Render("clone "+r.Repo.FullName+" to <project_root>/") + m.input.View() +
+			"\n  " + styleHelp.Render("tab/shift+tab cycle existing categories · enter done · esc back")
 	case modeConfirmSkillUpdate:
 		row := m.skillUpdateTarget
 		return "  " + styleTitle.Render("update "+string(row.Scope)+" skill "+row.Name) +

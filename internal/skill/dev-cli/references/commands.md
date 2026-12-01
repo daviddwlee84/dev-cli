@@ -1710,7 +1710,7 @@ dev repo browse [repo-or-path] [flags]
 Change shell directory to a repository without opening a runtime
 
 ```
-dev repo cd <repo>
+dev repo cd [repo]
 ```
 
 ### `dev repo clone`
@@ -1948,7 +1948,7 @@ dev repo note show <note-id> [flags]
 Open a repository in the runtime
 
 ```
-dev repo open <repo>
+dev repo open [repo]
 ```
 
 ### `dev repo remote`

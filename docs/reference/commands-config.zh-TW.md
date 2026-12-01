@@ -48,6 +48,12 @@ completion 保持相容。`dev help --tree` 預設展開兩層，`--depth 0` 展
 其他命令的 runtime 設定。已安裝 shell wrapper 時會切換目前 shell 的目錄；
 沒有 wrapper 時則印出正確 quoting 的 `cd` 指令。
 
+`repo open` 與 `repo cd` 都可以省略 repository：在互動式 terminal 中會開啟設定的
+fuzzy picker（reference 對到多個 repository 時也一樣），非互動呼叫則維持錯誤。
+Repository completion 會以不分大小寫方式比對 `Category/Name`，且在 bare
+repository name 唯一時也會提供它，因此 `dev repo open 3d-<TAB>` 會為
+`Personal/3d-printing` 補完成 `3d-printing`。
+
 ## 按需閱讀 Help（v0.2.24）
 
 `dev --help` 列出指令；精確語法與 flags 查相關 leaf command 的 `--help`，

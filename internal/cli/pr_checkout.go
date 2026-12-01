@@ -146,7 +146,7 @@ func runPRCheckout(ctx context.Context, app *App, ref prflow.Reference, opts prC
 		destination := opts.Destination
 		if destination == "" {
 			var err error
-			destination, err = tuiRemoteCloneDestination(app, path.Base(ref.Repo))
+			destination, _, err = tuiRemoteCloneDestination(app, path.Base(ref.Repo))
 			if err != nil {
 				return err
 			}

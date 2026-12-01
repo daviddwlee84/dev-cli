@@ -279,7 +279,10 @@ configured GH/GL host or Azure target are ignored. GitLab uses explicit
 cwd; successful empty inventories clear old rows. Enter opens an existing local
 clone. For an absent repository, `c` confirms a path-confined `project_root`
 destination; `enter` clones and stays in the dashboard, while `o` clones and
-opens afterward. A `project_root` outside the configured REPOS discovery
+opens afterward. `e` edits the destination as a `project_root`-relative
+`Category/name` (for example `Personal/api` or a different directory name);
+`tab`/`shift+tab` cycles categories already used by local repositories, and the
+last chosen category is the default for the next clone in the session. A `project_root` outside the configured REPOS discovery
 roots/depth is rejected before mutation. An animated row/status marker remains
 visible through Git clone and the local-only, generation-guarded REPOS refresh;
 `q`/Ctrl-C requests cancellation without abandoning the in-flight result. Once

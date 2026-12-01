@@ -787,7 +787,8 @@ func (m Model) promptSelectedRemoteClone() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.remoteClonePrompt = row
-	return m.prompt(modeConfirmClone, row.Repo.FullName, "enter clone; o clone and open; esc cancel")
+	m.remoteCloneDest = m.defaultCloneDestination(row)
+	return m.prompt(modeConfirmClone, row.Repo.FullName, "enter clone; o clone and open; e edit destination; esc cancel")
 }
 
 func (m Model) promptSelectedSkillUpdate() (tea.Model, tea.Cmd) {

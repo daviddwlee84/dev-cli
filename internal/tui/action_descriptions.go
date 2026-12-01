@@ -136,7 +136,7 @@ func actionGuidance(view View, id listAction) (string, string) {
 		case listActionOpen:
 			return "Open an existing local checkout", "Requires a matched local clone. Opening an uncloned row does not clone it."
 		case listActionRemoteClone:
-			return "Clone the selected repository", "For an uncloned row, preview the destination. Enter clones and stays; o clones and opens. A leftover failed destination is labelled inspect for manual review."
+			return "Clone the selected repository", "For an uncloned row, preview the destination; e edits it as a project_root-relative Category/name and tab cycles existing categories. Enter clones and stays; o clones and opens. A leftover failed destination is labelled inspect for manual review."
 		case listActionCopy:
 			return "Choose a repository URL to copy", "Requires a selected remote repository; choose its clone URL using the copy controls."
 		case listActionAddNote:

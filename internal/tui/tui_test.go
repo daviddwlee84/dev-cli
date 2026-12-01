@@ -76,7 +76,7 @@ func newActions(r *recorder, rows []inventory.Row) tui.Actions {
 			r.opened = append(r.opened, "remote:"+rr.Repo.FullName)
 			return tui.OpenResult{Status: "opened"}, nil
 		},
-		CloneRemote: func(_ context.Context, rr tui.RemoteRow) (string, error) {
+		CloneRemote: func(_ context.Context, rr tui.RemoteRow, _ string) (string, error) {
 			r.cloned = append(r.cloned, rr.Repo.FullName)
 			return filepath.FromSlash("/src/" + rr.Repo.Name), nil
 		},
@@ -2508,7 +2508,7 @@ func TestRemoteCloneFailureAndMissingDiscoveryKeepTruthfulRows(t *testing.T) {
 	remote := remoteRow(forge.GitHub, "owner/api", "")
 	t.Run("clone failure remains uncloned", func(t *testing.T) {
 		actions := newActions(&recorder{}, nil)
-		actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) {
+		actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) {
 			return "", errors.New("network down")
 		}
 		m := tui.New(actions, nil, []tui.RepoRow{}).WithRemotes([]tui.RemoteRow{remote})
@@ -2527,7 +2527,7 @@ func TestRemoteCloneFailureAndMissingDiscoveryKeepTruthfulRows(t *testing.T) {
 			t.Fatal(err)
 		}
 		actions := newActions(&recorder{}, nil)
-		actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) {
+		actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) {
 			return partial, errors.New("checkout failed")
 		}
 		m := tui.New(actions, nil, []tui.RepoRow{}).WithRemotes([]tui.RemoteRow{remote})
@@ -2556,7 +2556,7 @@ func TestRemoteCloneFailureAndMissingDiscoveryKeepTruthfulRows(t *testing.T) {
 		}
 		rec := &recorder{}
 		actions := newActions(rec, nil)
-		actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) { return clonePath, nil }
+		actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) { return clonePath, nil }
 		actions.ReloadRepos = func(context.Context) ([]tui.RepoRow, error) { return nil, nil }
 		m := tui.New(actions, nil, []tui.RepoRow{}).WithRemotes([]tui.RemoteRow{remote})
 		m = send(m, key("tab"), key("tab"), key("tab"), key("tab"), key("c"))
@@ -2626,7 +2626,7 @@ func TestRemoteCloneRefreshFailureSurvivesUnrelatedReconciliation(t *testing.T) 
 		t.Fatal(err)
 	}
 	actions := newActions(&recorder{}, nil)
-	actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) { return clonePath, nil }
+	actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) { return clonePath, nil }
 	actions.ReloadRepos = func(context.Context) ([]tui.RepoRow, error) {
 		return nil, errors.New("scan failed")
 	}
@@ -2675,7 +2675,7 @@ func TestRemoteCloneRejectsPartialRefreshIdentityConflict(t *testing.T) {
 	conflict.Repo.Path = clonePath
 	conflict.RemoteForge, conflict.RemoteName = forge.GitHub, "owner/other"
 	actions := newActions(&recorder{}, nil)
-	actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) { return clonePath, nil }
+	actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) { return clonePath, nil }
 	actions.ReloadRepos = func(context.Context) ([]tui.RepoRow, error) {
 		return []tui.RepoRow{conflict}, errors.New("another scan root failed")
 	}
@@ -2740,7 +2740,7 @@ func TestRemoteCloneUsesRunContextAndPrunesMissingMarker(t *testing.T) {
 	t.Run("run context", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		actions := newActions(&recorder{}, nil)
-		actions.CloneRemote = func(ctx context.Context, _ tui.RemoteRow) (string, error) {
+		actions.CloneRemote = func(ctx context.Context, _ tui.RemoteRow, _ string) (string, error) {
 			<-ctx.Done()
 			return "", ctx.Err()
 		}
@@ -2764,7 +2764,7 @@ func TestRemoteCloneUsesRunContextAndPrunesMissingMarker(t *testing.T) {
 		discovered.Repo.Path = clonePath
 		discovered.RemoteForge, discovered.RemoteName = forge.GitHub, "owner/api"
 		actions := newActions(&recorder{}, nil)
-		actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) { return clonePath, nil }
+		actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) { return clonePath, nil }
 		actions.ReloadRepos = func(context.Context) ([]tui.RepoRow, error) {
 			return []tui.RepoRow{discovered}, nil
 		}
@@ -2788,7 +2788,7 @@ func TestRemoteCloneUsesRunContextAndPrunesMissingMarker(t *testing.T) {
 func TestRemoteCloneQuitRequestsCancellationBeforeLeaving(t *testing.T) {
 	remote := remoteRow(forge.GitHub, "owner/api", "")
 	actions := newActions(&recorder{}, nil)
-	actions.CloneRemote = func(ctx context.Context, _ tui.RemoteRow) (string, error) {
+	actions.CloneRemote = func(ctx context.Context, _ tui.RemoteRow, _ string) (string, error) {
 		<-ctx.Done()
 		return "", ctx.Err()
 	}
@@ -3029,7 +3029,7 @@ func TestRemoteCloneFailureDoesNotHideBehindDeferredHandoff(t *testing.T) {
 	actions.OpenRepo = func(context.Context, tui.RepoRow) (tui.OpenResult, error) {
 		return tui.OpenResult{Directory: local.Repo.Path}, nil
 	}
-	actions.CloneRemote = func(context.Context, tui.RemoteRow) (string, error) {
+	actions.CloneRemote = func(context.Context, tui.RemoteRow, string) (string, error) {
 		return "", errors.New("clone failed")
 	}
 	m := tui.New(actions, nil, []tui.RepoRow{local}).WithRemotes([]tui.RemoteRow{remote})
@@ -3767,4 +3767,74 @@ func TestFleetKeepsShowingWhatItHadWhenRemotesIsInvalid(t *testing.T) {
 	if out := m.View(); !strings.Contains(out, "unknown field") {
 		t.Errorf("the parse error was swallowed:\n%s", out)
 	}
+}
+
+func TestRemoteCloneDestinationCanBeEdited(t *testing.T) {
+	remote := remoteRow(forge.GitHub, "owner/api", "")
+	personal, work := repoRow("notes"), repoRow("tools")
+	personal.Repo.Category, work.Repo.Category = "Personal", "Work"
+
+	run := func(t *testing.T, keys ...tea.Msg) (tui.Model, string, bool) {
+		t.Helper()
+		var got string
+		called := false
+		actions := newActions(&recorder{}, nil)
+		actions.CloneRemote = func(_ context.Context, _ tui.RemoteRow, destination string) (string, error) {
+			got, called = destination, true
+			return filepath.FromSlash("/src/" + destination), nil
+		}
+		m := tui.New(actions, nil, []tui.RepoRow{personal, work}).WithRemotes([]tui.RemoteRow{remote})
+		m = send(m, key("tab"), key("tab"), key("tab"), key("tab"), key("c"))
+		m = send(m, keys...)
+		m, start := updateOnce(m, key("enter"))
+		if start != nil {
+			batch := commandBatch(t, start)
+			batch[0]()
+		}
+		return m, got, called
+	}
+
+	t.Run("default keeps the remote name", func(t *testing.T) {
+		_, got, called := run(t)
+		if !called || got != "api" {
+			t.Fatalf("destination = %q (called %v)", got, called)
+		}
+	})
+
+	t.Run("tab cycles existing categories", func(t *testing.T) {
+		_, got, _ := run(t, key("e"), key("tab"), key("tab"), key("enter"))
+		if got != "Work/api" {
+			t.Fatalf("destination = %q", got)
+		}
+	})
+
+	t.Run("typed rename and category", func(t *testing.T) {
+		keys := []tea.Msg{key("e"), tea.KeyMsg{Type: tea.KeyCtrlU}}
+		for _, k := range typeText("Personal/my-api") {
+			keys = append(keys, k)
+		}
+		keys = append(keys, key("enter"))
+		m, got, _ := run(t, keys...)
+		if got != "Personal/my-api" {
+			t.Fatalf("destination = %q\n%s", got, m.View())
+		}
+	})
+
+	t.Run("escape discards an edit", func(t *testing.T) {
+		_, got, _ := run(t, key("e"), key("tab"), key("esc"))
+		if got != "api" {
+			t.Fatalf("destination = %q", got)
+		}
+	})
+
+	t.Run("unsafe edit stays in the editor", func(t *testing.T) {
+		keys := []tea.Msg{key("e"), tea.KeyMsg{Type: tea.KeyCtrlU}}
+		for _, k := range typeText("../outside") {
+			keys = append(keys, k)
+		}
+		m, _, called := run(t, keys...)
+		if called || !strings.Contains(m.View(), "must not contain") {
+			t.Fatalf("unsafe destination was accepted (called %v):\n%s", called, m.View())
+		}
+	})
 }

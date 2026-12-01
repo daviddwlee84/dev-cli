@@ -189,7 +189,7 @@ type Actions struct {
 	OpenFleet func(ctx context.Context, r FleetRow) (*exec.Cmd, error)
 	// CloneRemote clones a remote that has no local checkout and returns the
 	// new path. Opening is a separate step after local inventory accepts it.
-	CloneRemote func(ctx context.Context, r RemoteRow) (string, error)
+	CloneRemote func(ctx context.Context, r RemoteRow, destination string) (string, error)
 	// Park closes a task's session and records its next action.
 	Park func(ctx context.Context, t *task.Task, next string) (string, error)
 	// SetNext records a task's next action.
@@ -311,6 +311,7 @@ const (
 	modeStartTask
 	modeStartDirect
 	modeConfirmClone
+	modeEditCloneDest
 	modeConfirmSkillUpdate
 	modeStats
 	modeCopy
@@ -337,6 +338,7 @@ type remoteCloneState struct {
 	requestID          uint64
 	phase              remoteClonePhase
 	target             RemoteRow
+	destination        string
 	path               string
 	openAfter          bool
 	cancel             context.CancelFunc
@@ -438,6 +440,8 @@ type Model struct {
 
 	remoteCloneSequence uint64
 	remoteClonePrompt   RemoteRow
+	remoteCloneDest     string
+	lastCloneCategory   string
 	remoteClone         remoteCloneState
 	remoteCloneSpinner  spinner.Model
 	unconfirmedRemotes  []remoteLocalMarker
@@ -2324,18 +2328,24 @@ func (m Model) beginRemoteClone(openAfter bool) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
-	m.remoteClonePrompt = RemoteRow{}
+	destination, err := normalizeCloneDestination(m.remoteCloneDest)
+	if err != nil {
+		destination = row.Repo.Name
+	}
+	m.remoteClonePrompt, m.remoteCloneDest = RemoteRow{}, ""
+	m.lastCloneCategory, _ = splitCloneDestination(destination)
 	m.mode = modeList
 	m.input.Blur()
 	m.err, m.status = nil, ""
 	m.remoteCloneSequence++
 	cloneContext, cancel := context.WithCancel(m.baseContext())
 	m.remoteClone = remoteCloneState{
-		requestID: m.remoteCloneSequence,
-		phase:     remoteCloneRunning,
-		target:    row,
-		openAfter: openAfter,
-		cancel:    cancel,
+		requestID:   m.remoteCloneSequence,
+		phase:       remoteCloneRunning,
+		target:      row,
+		destination: destination,
+		openAfter:   openAfter,
+		cancel:      cancel,
 	}
 	requestID := m.remoteClone.requestID
 	cloneRemote := m.actions.CloneRemote
@@ -2343,7 +2353,7 @@ func (m Model) beginRemoteClone(openAfter bool) (tea.Model, tea.Cmd) {
 		if cloneRemote == nil {
 			return remoteCloneMsg{requestID: requestID, err: errors.New("cloning remote repositories is unavailable")}
 		}
-		path, err := cloneRemote(cloneContext, row)
+		path, err := cloneRemote(cloneContext, row, destination)
 		return remoteCloneMsg{requestID: requestID, path: path, err: err}
 	}
 	return m, tea.Batch(clone, m.remoteCloneSpinner.Tick)
@@ -2372,7 +2382,10 @@ func (m *Model) openRemoteAfterClone(clone remoteCloneState, warning error) tea.
 	target := clone.target
 	target.LocalPath = clone.path
 	if target.LocalName == "" {
-		target.LocalName = clone.target.Repo.Name
+		target.LocalName = clone.destination
+		if target.LocalName == "" {
+			target.LocalName = clone.target.Repo.Name
+		}
 	}
 	if target.LocalKind == "" {
 		target.LocalKind = catalog.KindRepository
@@ -3306,6 +3319,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateSnippetPrompt(msg)
 		case modeFilter:
 			return m.updateFilter(msg)
+		case modeEditCloneDest:
+			return m.updateCloneDestination(msg)
 		case modeEditNext, modeConfirmPark, modeStartTask, modeStartDirect, modeConfirmClone, modeConfirmSkillUpdate:
 			return m.updatePrompt(msg)
 		}
@@ -4218,7 +4233,7 @@ func (m Model) updatePrompt(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.mode == modeConfirmClone {
 		switch msg.String() {
 		case "esc":
-			m.remoteClonePrompt = RemoteRow{}
+			m.remoteClonePrompt, m.remoteCloneDest = RemoteRow{}, ""
 			m.mode = modeList
 			m.input.Blur()
 			return m, nil
@@ -4226,6 +4241,8 @@ func (m Model) updatePrompt(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m.beginRemoteClone(false)
 		case "o":
 			return m.beginRemoteClone(true)
+		case "e":
+			return m.editCloneDestination()
 		default:
 			return m, nil
 		}

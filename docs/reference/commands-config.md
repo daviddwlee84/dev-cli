@@ -47,6 +47,13 @@ runtime override. It does not change the runtime setting of other commands.
 With the shell wrapper installed, the calling shell changes directory; without
 it, the command prints a safely quoted `cd` directive.
 
+Both `repo open` and `repo cd` accept an omitted repository: an interactive
+terminal opens the configured fuzzy picker (also used when a reference matches
+several repositories), while a non-interactive caller still receives an error.
+Repository completion matches the `Category/Name` display case-insensitively
+and also offers the bare repository name when it is unique, so
+`dev repo open 3d-<TAB>` completes `3d-printing` for `Personal/3d-printing`.
+
 ## Read help on demand (v0.2.24)
 
 `dev --help` lists commands. Use the relevant leaf command's `--help` for syntax

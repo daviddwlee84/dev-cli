@@ -83,7 +83,7 @@ func TestCloneRemoteFromTUIUsesRepositoryAcquire(t *testing.T) {
 		Forge: forge.GitHub, Name: "copy", FullName: "owner/copy", CloneURL: source.Root,
 	}}
 
-	path, err := cloneRemoteFromTUI(t.Context(), app, row)
+	path, err := cloneRemoteFromTUI(t.Context(), app, row, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestCloneRemoteFromTUIUsesRepositoryAcquire(t *testing.T) {
 	if err != nil || string(body) != "# test repo\n" {
 		t.Fatalf("cloned README = %q, %v", body, err)
 	}
-	problem, err := cloneRemoteFromTUI(t.Context(), app, row)
+	problem, err := cloneRemoteFromTUI(t.Context(), app, row, "")
 	if err == nil || !strings.Contains(err.Error(), "already exists") || problem != want {
 		t.Fatalf("existing destination result = %q, %v", problem, err)
 	}
@@ -116,7 +116,7 @@ func TestCloneRemoteFromTUIRejectsNestedRepository(t *testing.T) {
 		Forge: forge.GitHub, Name: "copy", FullName: "owner/copy", CloneURL: source.Root,
 	}}
 
-	if _, err := cloneRemoteFromTUI(t.Context(), app, row); err == nil || !strings.Contains(err.Error(), "nested") {
+	if _, err := cloneRemoteFromTUI(t.Context(), app, row, ""); err == nil || !strings.Contains(err.Error(), "nested") {
 		t.Fatalf("nested clone error = %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(cfg.Paths.ProjectRoot, "copy")); !os.IsNotExist(err) {
@@ -136,7 +136,7 @@ func TestCloneRemoteFromTUIRequiresDiscoverableProjectRoot(t *testing.T) {
 		Forge: forge.GitHub, Name: "copy", FullName: "owner/copy", CloneURL: source.Root,
 	}}
 
-	if _, err := cloneRemoteFromTUI(t.Context(), app, row); err == nil || !strings.Contains(err.Error(), "outside paths.scan_roots") {
+	if _, err := cloneRemoteFromTUI(t.Context(), app, row, ""); err == nil || !strings.Contains(err.Error(), "outside paths.scan_roots") {
 		t.Fatalf("undiscoverable project root error = %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(projectRoot, "copy")); !os.IsNotExist(err) {

@@ -234,6 +234,23 @@ func repositoryCompletions(app *App, toComplete string, namesOnly bool) ([]strin
 			value = r.Path
 			description = r.Display() + " · " + description
 		}
+		if toComplete != "" && !strings.HasPrefix(value, toComplete) {
+			// Shells filter candidates by prefix, so a looser match must be
+			// spelled as the typed text plus the remainder of a reference.
+			rewritten, ok := "", false
+			if namesOnly {
+				rewritten, ok = caseInsensitiveCompletion(r.Name, toComplete)
+			} else {
+				rewritten, ok = repoCompletionRef(repos, r, toComplete)
+			}
+			if !ok {
+				continue
+			}
+			value = rewritten
+			if !namesOnly {
+				description = r.Display() + " · " + config.Contract(r.Path)
+			}
+		}
 		if seen[value] {
 			continue
 		}
@@ -241,6 +258,59 @@ func repositoryCompletions(app *App, toComplete string, namesOnly bool) ([]strin
 		out = addCompletion(out, value, description, toComplete)
 	}
 	return out, noFileCompletion
+}
+
+// caseInsensitiveCompletion returns ref spelled with the user's typed prefix
+// when ref starts with typed ignoring case.
+func caseInsensitiveCompletion(ref, typed string) (string, bool) {
+	if typed == "" || len(typed) > len(ref) || !strings.EqualFold(ref[:len(typed)], typed) {
+		return "", false
+	}
+	return typed + ref[len(typed):], true
+}
+
+// repoCompletionRef offers a reference for target that begins with the typed
+// text even when its Category/Name display does not: first the display
+// ignoring case, then the bare repository name. A candidate is returned only
+// when repository resolution would select exactly target, so completion never
+// inserts a token that silently opens a different checkout.
+func repoCompletionRef(all []repo.Repo, target repo.Repo, typed string) (string, bool) {
+	for _, ref := range []string{target.Display(), target.Name} {
+		candidate, ok := caseInsensitiveCompletion(ref, typed)
+		if !ok {
+			continue
+		}
+		if resolvesUniquely(all, target, candidate) {
+			return candidate, true
+		}
+	}
+	return "", false
+}
+
+// resolvesUniquely mirrors repo.Resolve's discovered-repository matching:
+// exact name, display or path first, then a case-insensitive display substring.
+func resolvesUniquely(all []repo.Repo, target repo.Repo, ref string) bool {
+	var exact []repo.Repo
+	for _, r := range all {
+		if r.Name == ref || r.Display() == ref || r.Path == ref {
+			exact = append(exact, r)
+		}
+	}
+	if len(exact) > 0 {
+		return len(exact) == 1 && exact[0].Path == target.Path
+	}
+	needle := strings.ToLower(ref)
+	var hit *repo.Repo
+	for i := range all {
+		if !strings.Contains(strings.ToLower(all[i].Display()), needle) {
+			continue
+		}
+		if hit != nil {
+			return false
+		}
+		hit = &all[i]
+	}
+	return hit != nil && hit.Path == target.Path
 }
 
 func completeWorktrees(app *App, includeMain bool) cobra.CompletionFunc {

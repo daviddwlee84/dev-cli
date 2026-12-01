@@ -149,7 +149,7 @@ func TestTUIRemoteCloneDestinationStaysInsideProjectRoot(t *testing.T) {
 	cfg.Paths.ProjectRoot = root
 	app := &App{Cfg: cfg}
 
-	destination, err := tuiRemoteCloneDestination(app, "safe-repo")
+	destination, name, err := tuiRemoteCloneDestination(app, "safe-repo")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,11 +157,20 @@ func TestTUIRemoteCloneDestinationStaysInsideProjectRoot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if destination != filepath.Join(canonicalRoot, "safe-repo") {
-		t.Fatalf("destination = %q", destination)
+	if destination != filepath.Join(canonicalRoot, "safe-repo") || name != "safe-repo" {
+		t.Fatalf("destination = %q name = %q", destination, name)
 	}
-	if _, err := tuiRemoteCloneDestination(app, "../outside"); err == nil {
-		t.Fatal("parent traversal repository name was accepted")
+	destination, name, err = tuiRemoteCloneDestination(app, "Personal/renamed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if destination != filepath.Join(canonicalRoot, "Personal", "renamed") || name != "renamed" {
+		t.Fatalf("categorized destination = %q name = %q", destination, name)
+	}
+	for _, unsafe := range []string{"../outside", "Personal/../../outside", "/abs/outside", "Personal/", ""} {
+		if _, _, err := tuiRemoteCloneDestination(app, unsafe); err == nil {
+			t.Fatalf("unsafe clone destination %q was accepted", unsafe)
+		}
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(root), "outside")); !os.IsNotExist(err) {
 		t.Fatalf("unsafe destination was created: %v", err)

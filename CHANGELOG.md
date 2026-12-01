@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Dashboard REMOTE clone (`c`) can edit the destination before cloning: `e`
+  edits a `project_root`-relative `Category/name` (rename or add a category such
+  as `Personal/`), and `tab`/`shift+tab` cycles the categories already used by
+  local repositories. The last chosen category is remembered for the session.
+  The CLI still validates and confines the final path under `project_root`.
+- `dev repo open` and `dev repo cd` without an argument, or with a reference
+  matching several repositories, open the configured fuzzy picker on an
+  interactive terminal. Non-interactive callers keep the previous error.
+
+### Changed
+
+- Repository argument completion also matches the bare repository name and the
+  `Category/Name` display case-insensitively, so `dev repo open 3d-<TAB>`
+  completes `3d-printing` for `Personal/3d-printing`. A shortened reference is
+  offered only when it resolves to exactly that repository.
+
 ## [0.3.7] - 2026-11-27
 
 ### Added

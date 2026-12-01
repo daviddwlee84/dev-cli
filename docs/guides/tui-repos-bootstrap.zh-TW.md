@@ -239,7 +239,10 @@ fingerprint 屬於其他 configured GH/GL host 或 Azure target 的 cache 都會
 GitLab 使用 explicit `GITLAB_HOST`／`GLAB_HOST`（預設 `gitlab.com`），不從 cwd
 推測 host；成功但為空的 inventory 會清除舊 rows。Enter 開啟既有 local clone。
 對尚未 clone 的 repository，`c` 會確認受限於 `project_root` 的 destination；
-`enter` 執行 clone 並留在 dashboard，`o` 則在 clone 後開啟。若 `project_root`
+`enter` 執行 clone 並留在 dashboard，`o` 則在 clone 後開啟。`e` 可把 destination
+編輯為相對於 `project_root` 的 `Category/name`（例如 `Personal/api` 或改用其他
+目錄名稱）；`tab`／`shift+tab` 會在本機 repository 已使用的 category 間循環，
+同一個 session 內下一次 clone 會預設沿用上次選的 category。若 `project_root`
 超出 configured REPOS discovery roots/depth，會在 mutation 前拒絕。Git clone 與
 local-only、generation-guarded REPOS refresh 期間，row 與 status 會持續顯示 animated
 marker；`q`／Ctrl-C 會要求取消，但不會拋棄 in-flight result。Snapshot 接受後，REMOTE

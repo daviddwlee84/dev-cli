@@ -28,7 +28,10 @@ including names matching management verbs. `dev gist` retains GitHub-only scope.
 `dev repo cd <repo>` is equivalent to `dev repo open <repo> --runtime none`.
 It preserves repository completion and resolution, always bypassing runtime
 launch/focus. The shell wrapper consumes its directory handoff; without the
-wrapper it prints a quoted `cd` command.
+wrapper it prints a quoted `cd` command. With no argument, or an ambiguous
+reference, both open the configured picker on an interactive terminal; agents
+should always pass an explicit repository reference instead. Completion also
+offers a unique bare repository name or a case-insensitive `Category/Name`.
 
 Prefer canonical paths in new guidance. Root completion emphasizes these paths;
 shortcut argument/flag completion stays available. Reload shell integration

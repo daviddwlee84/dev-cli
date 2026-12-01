@@ -148,7 +148,10 @@ func TestSnippetActionsCannotCloneOrOpenLocalCheckout(t *testing.T) {
 	m.snippets.result = SnippetResult{Rows: []SnippetRow{snippetTestRow("1", "gist")}, Complete: true}
 	m.actions.Snippets.Open = func(_ context.Context, row SnippetRow) error { opened = row.URL; return nil }
 	m.actions.Copy = func(value string) error { copied = value; return nil }
-	m.actions.CloneRemote = func(context.Context, RemoteRow) (string, error) { t.Fatal("snippet clone attempted"); return "", nil }
+	m.actions.CloneRemote = func(context.Context, RemoteRow, string) (string, error) {
+		t.Fatal("snippet clone attempted")
+		return "", nil
+	}
 	m.actions.OpenRemote = func(context.Context, RemoteRow) (OpenResult, error) {
 		t.Fatal("snippet local open attempted")
 		return OpenResult{}, nil

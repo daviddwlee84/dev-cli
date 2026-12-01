@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -15,6 +16,7 @@ import (
 	"github.com/daviddwlee84/dev-cli/internal/diskusage"
 	"github.com/daviddwlee84/dev-cli/internal/forge"
 	"github.com/daviddwlee84/dev-cli/internal/gitx"
+	"github.com/daviddwlee84/dev-cli/internal/picker"
 	"github.com/daviddwlee84/dev-cli/internal/repo"
 	"github.com/daviddwlee84/dev-cli/internal/runtime"
 	"github.com/daviddwlee84/dev-cli/internal/task"
@@ -80,6 +82,55 @@ func sameCleanPath(a, b string) bool {
 // resolveRepoRef looks a repo up and renders ambiguity as a helpful error.
 func resolveRepoRef(app *App, ref string) (repo.Repo, []repo.Repo, error) {
 	return repo.Resolve(ctxOf(), app.Cfg.DiscoveryRoots(), ref)
+}
+
+// selectNavigationRepo resolves the optional repository argument of repo
+// open/cd. A missing or ambiguous reference opens the configured picker on an
+// interactive terminal; non-interactive callers keep the deterministic error.
+func selectNavigationRepo(ctx context.Context, app *App, args []string) (repo.Repo, error) {
+	var candidates []repo.Repo
+	if len(args) == 1 {
+		r, _, err := resolveRepoRef(app, args[0])
+		var ambiguous *repo.AmbiguousError
+		if err == nil || !errors.As(err, &ambiguous) || !app.canPick() {
+			return r, err
+		}
+		candidates = ambiguous.Candidates
+	} else {
+		if !app.canPick() {
+			return repo.Repo{}, errors.New("a repository argument is required when not running in an interactive terminal")
+		}
+		discovered, err := repo.Discover(ctx, app.Cfg.DiscoveryRoots(), repo.DefaultOptions())
+		if err != nil {
+			return repo.Repo{}, err
+		}
+		for _, r := range discovered {
+			if r.HasGit {
+				candidates = append(candidates, r)
+			}
+		}
+	}
+	if len(candidates) == 0 {
+		return repo.Repo{}, errors.New("no repositories found under paths.scan_roots")
+	}
+	items := make([]picker.Item, 0, len(candidates))
+	byPath := make(map[string]repo.Repo, len(candidates))
+	for _, r := range candidates {
+		items = append(items, picker.Item{Value: r.Path, Label: r.Display(), Description: config.Contract(r.Path)})
+		byPath[r.Path] = r
+	}
+	result, used, err := app.pick(ctx, picker.Request{Prompt: "Repository", Items: items})
+	if errors.Is(err, picker.ErrCanceled) {
+		return repo.Repo{}, errPromptCanceled
+	}
+	if err != nil {
+		return repo.Repo{}, err
+	}
+	selected, ok := byPath[result.Item.Value]
+	if !used || !ok {
+		return repo.Repo{}, errors.New("no repository selected")
+	}
+	return selected, nil
 }
 
 func newRepoListCmd(app *App) *cobra.Command {
@@ -409,12 +460,16 @@ func makeRepoListJSONRow(row tui.RepoRow) repoListJSONRow {
 
 func newRepoOpenCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "open <repo>",
+		Use:   "open [repo]",
 		Short: "Open a repository in the runtime",
-		Args:  cobra.ExactArgs(1),
+		Long: `Open a repository in the runtime.
+
+Without an argument, or when the reference matches several repositories, an
+interactive terminal offers a fuzzy picker over the discovered repositories.`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := ctxOf()
-			r, _, err := resolveRepoRef(app, args[0])
+			r, err := selectNavigationRepo(ctx, app, args)
 			if err != nil {
 				return err
 			}
@@ -440,8 +495,12 @@ func newRepoOpenCmd(app *App) *cobra.Command {
 
 func newRepoCDCmd(app *App) *cobra.Command {
 	cmd := newRepoOpenCmd(app)
-	cmd.Use = "cd <repo>"
+	cmd.Use = "cd [repo]"
 	cmd.Short = "Change shell directory to a repository without opening a runtime"
+	cmd.Long = `Change shell directory to a repository without opening a runtime.
+
+Without an argument, or when the reference matches several repositories, an
+interactive terminal offers a fuzzy picker over the discovered repositories.`
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		// Commands are assembled before App.Load. Copy at execution time so
 		// resolution uses the loaded configuration, and pin only this action

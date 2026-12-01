@@ -9,11 +9,13 @@ import (
 	"path/filepath"
 	"reflect"
 	gostdruntime "runtime"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/daviddwlee84/dev-cli/internal/config"
 	"github.com/daviddwlee84/dev-cli/internal/gitx/gittest"
+	"github.com/daviddwlee84/dev-cli/internal/picker"
 	"github.com/daviddwlee84/dev-cli/internal/runtime"
 	"github.com/spf13/cobra"
 )
@@ -200,5 +202,46 @@ func TestRepoCDPrivateDescriptor(t *testing.T) {
 	body, err := os.ReadFile(file.Name())
 	if err != nil || string(body) != r.Root+"\x00" {
 		t.Fatalf("descriptor transport=%q %v", body, err)
+	}
+}
+
+func TestRepoCDPicksRepositoryWhenMissingOrAmbiguous(t *testing.T) {
+	app, r, _, out := repoCDTestApp(t)
+	other := gittest.New(t)
+	for i, repository := range []*gittest.Repo{r, other} {
+		renamed := filepath.Join(filepath.Dir(repository.Root), fmt.Sprintf("picked-%d", i+1))
+		if err := os.Rename(repository.Root, renamed); err != nil {
+			t.Fatal(err)
+		}
+		repository.Root = renamed
+	}
+	app.Cfg.Paths.ScanRoots = []string{filepath.Dir(r.Root), filepath.Dir(other.Root)}
+	for _, args := range [][]string{{}, {"picked"}} {
+		var offered []string
+		app.pickerSelect = func(_ context.Context, request picker.Request) (picker.Result, error) {
+			offered = offered[:0]
+			for _, item := range request.Items {
+				offered = append(offered, item.Label)
+			}
+			for _, item := range request.Items {
+				if item.Label == "picked-2" {
+					return picker.Result{Item: item}, nil
+				}
+			}
+			return picker.Result{}, picker.ErrCanceled
+		}
+		out.Reset()
+		cmd := newRepoCDCmd(app)
+		cmd.SilenceErrors, cmd.SilenceUsage = true, true
+		cmd.SetArgs(args)
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("args %v: %v", args, err)
+		}
+		if !slices.Contains(offered, "picked-1") || !slices.Contains(offered, "picked-2") {
+			t.Fatalf("args %v: picker offered %v", args, offered)
+		}
+		if !strings.Contains(out.String(), "picked-2") {
+			t.Fatalf("args %v: selected repository not used: %q", args, out.String())
+		}
 	}
 }

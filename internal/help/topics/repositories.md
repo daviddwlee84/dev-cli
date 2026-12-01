@@ -6,6 +6,10 @@ Create, clone, or initialize a repository from any directory.
 It uses the same repository resolution and completion, without opening a runtime.
 With the shell wrapper installed it changes the calling shell's directory;
 otherwise it prints a quoted `cd` command. See `dev self shell-init --help`.
+Without an argument, or with an ambiguous reference, both commands open the
+configured fuzzy picker on an interactive terminal. Completion also matches a
+unique bare repository name, e.g. `dev repo open 3d-<TAB>` for
+`Personal/3d-printing`.
 
 Clones initialize submodules recursively at gitlinks by default; they do not
 advance children to main. Use `--submodules=none` or `[submodules].init = "none"`

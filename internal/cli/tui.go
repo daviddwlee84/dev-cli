@@ -210,17 +210,27 @@ func tuiStartedTask(r tui.RepoRow, name, branch, base string, res *wt.CreateResu
 	return t
 }
 
-func tuiRemoteCloneDestination(app *App, name string) (string, error) {
-	projectRoot := config.Expand(app.Cfg.Paths.ProjectRoot)
-	destination, err := pathx.JoinChild(projectRoot, name)
-	if err != nil {
-		return "", fmt.Errorf("remote repository name %q is not a safe clone destination: %w", name, err)
+// tuiRemoteCloneDestination joins a project_root-relative Category/.../Name
+// reference chosen in the REMOTE clone prompt. An empty reference keeps the
+// historical <project_root>/<remote name> destination.
+func tuiRemoteCloneDestination(app *App, relative string) (string, string, error) {
+	relative = strings.TrimSpace(strings.ReplaceAll(relative, "\\", "/"))
+	category, name := "", relative
+	if i := strings.LastIndexByte(relative, '/'); i >= 0 {
+		category, name = relative[:i], relative[i+1:]
 	}
-	return destination, nil
+	destination, err := repoDestination(app.Cfg.Paths.ProjectRoot, category, name, "")
+	if err != nil {
+		return "", "", fmt.Errorf("%q is not a safe clone destination: %w", relative, err)
+	}
+	return destination, name, nil
 }
 
-func cloneRemoteFromTUI(ctx context.Context, app *App, row tui.RemoteRow) (string, error) {
-	destination, err := tuiRemoteCloneDestination(app, row.Repo.Name)
+func cloneRemoteFromTUI(ctx context.Context, app *App, row tui.RemoteRow, relative string) (string, error) {
+	if strings.TrimSpace(relative) == "" {
+		relative = row.Repo.Name
+	}
+	destination, name, err := tuiRemoteCloneDestination(app, relative)
 	if err != nil {
 		return "", err
 	}
@@ -239,7 +249,7 @@ func cloneRemoteFromTUI(ctx context.Context, app *App, row tui.RemoteRow) (strin
 	}
 	acquired, err := repo.Acquire(ctx, repo.AcquireRequest{
 		Config: app.Cfg,
-		Kind:   repo.AcquireClone, Name: row.Repo.Name,
+		Kind:   repo.AcquireClone, Name: name,
 		CloneRef: row.Repo.CloneURL, Destination: destination,
 	})
 	if err != nil {
@@ -670,8 +680,8 @@ func runTUI(app *App) error {
 			return exec.CommandContext(ctx, executable, args...), nil
 		},
 
-		CloneRemote: func(ctx context.Context, r tui.RemoteRow) (string, error) {
-			return cloneRemoteFromTUI(ctx, appState.Current(), r)
+		CloneRemote: func(ctx context.Context, r tui.RemoteRow, destination string) (string, error) {
+			return cloneRemoteFromTUI(ctx, appState.Current(), r, destination)
 		},
 
 		Park: func(ctx context.Context, selected *task.Task, next string) (string, error) {

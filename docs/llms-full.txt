@@ -6361,7 +6361,10 @@ configured GH/GL host or Azure target are ignored. GitLab uses explicit
 cwd; successful empty inventories clear old rows. Enter opens an existing local
 clone. For an absent repository, `c` confirms a path-confined `project_root`
 destination; `enter` clones and stays in the dashboard, while `o` clones and
-opens afterward. A `project_root` outside the configured REPOS discovery
+opens afterward. `e` edits the destination as a `project_root`-relative
+`Category/name` (for example `Personal/api` or a different directory name);
+`tab`/`shift+tab` cycles categories already used by local repositories, and the
+last chosen category is the default for the next clone in the session. A `project_root` outside the configured REPOS discovery
 roots/depth is rejected before mutation. An animated row/status marker remains
 visible through Git clone and the local-only, generation-guarded REPOS refresh;
 `q`/Ctrl-C requests cancellation without abandoning the in-flight result. Once
@@ -8139,6 +8142,13 @@ always uses the no-multiplexer backend, even with a configured or explicit
 runtime override. It does not change the runtime setting of other commands.
 With the shell wrapper installed, the calling shell changes directory; without
 it, the command prints a safely quoted `cd` directive.
+
+Both `repo open` and `repo cd` accept an omitted repository: an interactive
+terminal opens the configured fuzzy picker (also used when a reference matches
+several repositories), while a non-interactive caller still receives an error.
+Repository completion matches the `Category/Name` display case-insensitively
+and also offers the bare repository name when it is unique, so
+`dev repo open 3d-<TAB>` completes `3d-printing` for `Personal/3d-printing`.
 
 ## Read help on demand (v0.2.24)
 
@@ -10634,7 +10644,7 @@ dev repo browse [repo-or-path] [flags]
 Change shell directory to a repository without opening a runtime
 
 ```
-dev repo cd <repo>
+dev repo cd [repo]
 ```
 
 ### `dev repo clone`
@@ -10872,7 +10882,7 @@ dev repo note show <note-id> [flags]
 Open a repository in the runtime
 
 ```
-dev repo open <repo>
+dev repo open [repo]
 ```
 
 ### `dev repo remote`
@@ -20330,7 +20340,10 @@ fingerprint 屬於其他 configured GH/GL host 或 Azure target 的 cache 都會
 GitLab 使用 explicit `GITLAB_HOST`／`GLAB_HOST`（預設 `gitlab.com`），不從 cwd
 推測 host；成功但為空的 inventory 會清除舊 rows。Enter 開啟既有 local clone。
 對尚未 clone 的 repository，`c` 會確認受限於 `project_root` 的 destination；
-`enter` 執行 clone 並留在 dashboard，`o` 則在 clone 後開啟。若 `project_root`
+`enter` 執行 clone 並留在 dashboard，`o` 則在 clone 後開啟。`e` 可把 destination
+編輯為相對於 `project_root` 的 `Category/name`（例如 `Personal/api` 或改用其他
+目錄名稱）；`tab`／`shift+tab` 會在本機 repository 已使用的 category 間循環，
+同一個 session 內下一次 clone 會預設沿用上次選的 category。若 `project_root`
 超出 configured REPOS discovery roots/depth，會在 mutation 前拒絕。Git clone 與
 local-only、generation-guarded REPOS refresh 期間，row 與 status 會持續顯示 animated
 marker；`q`／Ctrl-C 會要求取消，但不會拋棄 in-flight result。Snapshot 接受後，REMOTE
@@ -22000,6 +22013,12 @@ completion 保持相容。`dev help --tree` 預設展開兩層，`--depth 0` 展
 全域旗標指定其他 runtime，也固定使用 no-multiplexer backend；不更動
 其他命令的 runtime 設定。已安裝 shell wrapper 時會切換目前 shell 的目錄；
 沒有 wrapper 時則印出正確 quoting 的 `cd` 指令。
+
+`repo open` 與 `repo cd` 都可以省略 repository：在互動式 terminal 中會開啟設定的
+fuzzy picker（reference 對到多個 repository 時也一樣），非互動呼叫則維持錯誤。
+Repository completion 會以不分大小寫方式比對 `Category/Name`，且在 bare
+repository name 唯一時也會提供它，因此 `dev repo open 3d-<TAB>` 會為
+`Personal/3d-printing` 補完成 `3d-printing`。
 
 ## 按需閱讀 Help（v0.2.24）
 
@@ -24402,7 +24421,7 @@ dev repo browse [repo-or-path] [flags]
 Change shell directory to a repository without opening a runtime
 
 ```
-dev repo cd <repo>
+dev repo cd [repo]
 ```
 
 ### `dev repo clone`
@@ -24640,7 +24659,7 @@ dev repo note show <note-id> [flags]
 Open a repository in the runtime
 
 ```
-dev repo open <repo>
+dev repo open [repo]
 ```
 
 ### `dev repo remote`
