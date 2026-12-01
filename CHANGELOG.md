@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The dashboard REMOTE clone destination rejects rooted references such as
+  `/x` or `\x` on every platform. On Windows these were previously treated as
+  relative to `project_root`; the path stayed confined, but platforms disagreed.
+  The `v0.3.8` tag failed native Windows validation for this reason and has no
+  release assets; use `v0.3.9`.
+
 ## [0.3.8] - 2026-12-01
 
 ### Added

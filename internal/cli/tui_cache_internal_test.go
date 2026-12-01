@@ -167,7 +167,7 @@ func TestTUIRemoteCloneDestinationStaysInsideProjectRoot(t *testing.T) {
 	if destination != filepath.Join(canonicalRoot, "Personal", "renamed") || name != "renamed" {
 		t.Fatalf("categorized destination = %q name = %q", destination, name)
 	}
-	for _, unsafe := range []string{"../outside", "Personal/../../outside", "/abs/outside", "Personal/", ""} {
+	for _, unsafe := range []string{"../outside", "Personal/../../outside", "/abs/outside", `\abs\outside`, "Personal/", ""} {
 		if _, _, err := tuiRemoteCloneDestination(app, unsafe); err == nil {
 			t.Fatalf("unsafe clone destination %q was accepted", unsafe)
 		}

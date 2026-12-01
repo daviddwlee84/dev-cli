@@ -27,7 +27,7 @@ func normalizeCloneDestination(value string) (string, error) {
 	if value == "" {
 		return "", fmt.Errorf("clone destination is empty")
 	}
-	if filepath.IsAbs(value) || strings.HasPrefix(value, "/") || strings.HasPrefix(value, "~") || filepath.VolumeName(value) != "" {
+	if filepath.IsAbs(value) || strings.HasPrefix(value, "/") || strings.HasPrefix(value, "\\") || strings.HasPrefix(value, "~") || filepath.VolumeName(value) != "" {
 		return "", fmt.Errorf("clone destination %q must be relative to project_root", value)
 	}
 	var parts []string

@@ -214,7 +214,15 @@ func tuiStartedTask(r tui.RepoRow, name, branch, base string, res *wt.CreateResu
 // reference chosen in the REMOTE clone prompt. An empty reference keeps the
 // historical <project_root>/<remote name> destination.
 func tuiRemoteCloneDestination(app *App, relative string) (string, string, error) {
+	if filepath.IsAbs(relative) || filepath.VolumeName(relative) != "" {
+		return "", "", fmt.Errorf("clone destination %q must be relative to project_root", relative)
+	}
 	relative = strings.TrimSpace(strings.ReplaceAll(relative, "\\", "/"))
+	// A rooted reference such as /x is not absolute on Windows; reject it on
+	// every platform rather than silently treating it as relative.
+	if strings.HasPrefix(relative, "/") {
+		return "", "", fmt.Errorf("clone destination %q must be relative to project_root", relative)
+	}
 	category, name := "", relative
 	if i := strings.LastIndexByte(relative, '/'); i >= 0 {
 		category, name = relative[:i], relative[i+1:]
