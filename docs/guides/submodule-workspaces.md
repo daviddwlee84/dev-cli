@@ -174,6 +174,18 @@ include submodule state. `dev git submodule status --json` exposes the complete 
 graph. Uninitialized, unavailable and failed observations never mean clean.
 These reads do not fetch or query remotes.
 
+Repository discovery never descends into a repository, so `dev repo list` shows
+a superproject as one row. Add `--submodules` to list every initialized child
+checkout (nested superprojects included) as its own row, categorized as
+`<superproject>/<parent dirs>`; it combines with `--dirty`, `--local-only` and
+the other filters, and `--json` rows gain `superproject` and `submodule_path`.
+Uninitialized children are omitted rather than reported as clean.
+
+```bash
+dev repo list --submodules --dirty
+dev repo list --submodules --local-only --json
+```
+
 ## Park and retire
 
 Run cleanup outside the target checkout and its runtime:

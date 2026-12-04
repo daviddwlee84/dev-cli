@@ -146,6 +146,7 @@ func newRepoListCmd(app *App) *cobra.Command {
 		multipleUpstreams bool
 		sizes             bool
 		refreshSizes      bool
+		submodules        bool
 	)
 	cmd := &cobra.Command{
 		Use:     "list",
@@ -157,7 +158,8 @@ func newRepoListCmd(app *App) *cobra.Command {
 			// Reuse the TUI's bounded-parallel collector. The old serial
 			// status/worktree/remote loop measured 4.2s over 56 repos.
 			rows, err := collectReposWithOptions(ctx, app, runtime.None{}, repoCollectOptions{
-				IncludeTries: includeTries,
+				IncludeTries:      includeTries,
+				IncludeSubmodules: submodules,
 			})
 			if err != nil {
 				return err
@@ -270,6 +272,7 @@ func newRepoListCmd(app *App) *cobra.Command {
 	f.BoolVar(&multipleUpstreams, "multiple-upstreams", false, "only repositories whose branches track multiple remotes")
 	f.BoolVar(&sizes, "sizes", false, "measure logical checkout/private/shared Git bytes")
 	f.BoolVar(&refreshSizes, "refresh-sizes", false, "ignore the size cache and measure again")
+	f.BoolVar(&submodules, "submodules", false, "also list initialized submodule checkouts of each repository")
 	return cmd
 }
 
@@ -365,6 +368,9 @@ type repoListJSONRow struct {
 	Worktrees    int                  `json:"worktrees"`
 	Notes        repoListJSONNotes    `json:"notes"`
 	Asset        *repoListJSONAsset   `json:"asset,omitempty"`
+	// Superproject and SubmodulePath are set only for --submodules child rows.
+	Superproject  string `json:"superproject,omitempty"`
+	SubmodulePath string `json:"submodule_path,omitempty"`
 }
 
 type repoListJSONGit struct {
@@ -428,7 +434,8 @@ func makeRepoListJSONRow(row tui.RepoRow) repoListJSONRow {
 			MultipleUpstreams: row.Topology.MultipleUpstreams(),
 		},
 		LastActivity: rfc3339Value(row.LastActivity), Worktrees: row.Worktrees,
-		Notes: repoListJSONNotes{Count: row.NoteCount},
+		Notes:        repoListJSONNotes{Count: row.NoteCount},
+		Superproject: row.Repo.Superproject, SubmodulePath: row.Repo.SubmodulePath,
 	}
 	if row.LatestNote != nil {
 		result.Notes.LatestID = row.LatestNote.ID

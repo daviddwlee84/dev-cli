@@ -430,3 +430,54 @@ func TestMarkCommandsRequireAnExplicitMutation(t *testing.T) {
 		t.Fatalf("no-op repo mark created catalog state: before=%d after=%d", len(assetsBefore), len(assetsAfter))
 	}
 }
+
+func TestRepoListSubmodulesShowsDirtyChildCheckouts(t *testing.T) {
+	t.Setenv("GIT_ALLOW_PROTOCOL", "file")
+	h := newHarness(t)
+	sources := filepath.Join(h.home, "sources")
+	if err := os.MkdirAll(sources, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	child := filepath.Join(sources, "child")
+	h.repo.GitIn(sources, "init", "--initial-branch=main", child)
+	h.repo.GitIn(child, "commit", "--allow-empty", "-m", "init")
+	h.repo.Git("submodule", "add", child, "libs/child")
+	h.repo.Git("commit", "-m", "test: child")
+	if err := os.WriteFile(filepath.Join(h.repo.Root, "libs", "child", "wip.txt"), []byte("work"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	type row struct {
+		Name          string `json:"name"`
+		Display       string `json:"display"`
+		Superproject  string `json:"superproject"`
+		SubmodulePath string `json:"submodule_path"`
+		Git           struct {
+			Dirty bool `json:"dirty"`
+		} `json:"git"`
+	}
+	decode := func(body string) []row {
+		t.Helper()
+		var rows []row
+		if err := json.Unmarshal([]byte(body), &rows); err != nil {
+			t.Fatalf("decode: %v\n%s", err, body)
+		}
+		return rows
+	}
+	for _, r := range decode(h.mustRun("repo", "list", "--json")) {
+		if r.Name == "child" || r.SubmodulePath != "" {
+			t.Fatalf("submodule listed without --submodules: %+v", r)
+		}
+	}
+	rows := decode(h.mustRun("repo", "list", "--submodules", "--dirty", "--json"))
+	var found *row
+	for i := range rows {
+		if rows[i].Name == "child" {
+			found = &rows[i]
+		}
+	}
+	if found == nil || !found.Git.Dirty || found.SubmodulePath != "libs/child" || found.Superproject == "" ||
+		!strings.HasSuffix(found.Display, "/libs/child") {
+		t.Fatalf("dirty submodule row = %+v (all: %+v)", found, rows)
+	}
+}

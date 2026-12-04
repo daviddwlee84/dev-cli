@@ -47,6 +47,11 @@ type Repo struct {
 	// in a scan root; non-repos are reported so `dev repo list` can offer to
 	// initialise them.
 	HasGit bool
+	// Superproject is the discovered outermost repository path when this row
+	// is an initialized submodule checkout added by ExpandSubmodules.
+	Superproject string
+	// SubmodulePath is the slash-separated path relative to Superproject.
+	SubmodulePath string
 }
 
 // Display renders "Category/Name" or just "Name".

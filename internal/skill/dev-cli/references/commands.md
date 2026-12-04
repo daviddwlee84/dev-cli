@@ -1796,6 +1796,7 @@ dev repo list [flags]
 - `--no-remote` — only repositories with no configured Git remote
 - `--refresh-sizes` — ignore the size cache and measure again
 - `--sizes` — measure logical checkout/private/shared Git bytes
+- `--submodules` — also list initialized submodule checkouts of each repository
 
 ### `dev repo mark`
 
