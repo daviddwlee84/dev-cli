@@ -440,7 +440,8 @@ func TestRepoListSubmodulesShowsDirtyChildCheckouts(t *testing.T) {
 	}
 	child := filepath.Join(sources, "child")
 	h.repo.GitIn(sources, "init", "--initial-branch=main", child)
-	h.repo.GitIn(child, "commit", "--allow-empty", "-m", "init")
+	// CI runners have no global identity; the harness only configures h.repo.
+	h.repo.GitIn(child, "-c", "user.name=dev test", "-c", "user.email=dev@example.invalid", "commit", "--allow-empty", "-m", "init")
 	h.repo.Git("submodule", "add", child, "libs/child")
 	h.repo.Git("commit", "-m", "test: child")
 	if err := os.WriteFile(filepath.Join(h.repo.Root, "libs", "child", "wip.txt"), []byte("work"), 0o644); err != nil {
