@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `dev repo list --submodules` also lists the initialized submodule checkouts of
+  every discovered repository, recursing into nested superprojects. Discovery
+  still never descends into a repository, so without the flag a superproject's
+  children (and their dirty work or local-only branches) stay hidden. Child rows
+  show `<superproject>/<parent dirs>` as their category, combine with `--dirty`,
+  `--local-only` and the other filters, and add `superproject` and
+  `submodule_path` to `--json` rows. The listing reads the index and `.git`
+  markers only; it never fetches or initializes a child.
+
 ## [0.3.9] - 2026-12-01
 
 ### Fixed

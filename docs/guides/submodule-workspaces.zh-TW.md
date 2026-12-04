@@ -153,6 +153,17 @@ Manager 負責驗證前提，不自動替內層 commit／push／merge。外層 `
 會顯示子 repo 狀態；`dev git submodule status --json` 提供完整本地 graph。
 未初始化、無法確認或讀取失敗都不等於 clean，這些讀取不會 fetch／查詢遠端。
 
+Repository discovery 不會進入 repository 內部，所以 `dev repo list` 只把
+superproject 顯示為一列。加上 `--submodules` 會把每個已初始化的子 checkout
+（含巢狀 superproject）各列一列，category 為 `<superproject>/<上層目錄>`；可與
+`--dirty`、`--local-only` 等篩選併用，`--json` 列多出 `superproject` 與
+`submodule_path`。未初始化的子 repo 不列出，而不是當成 clean。
+
+```bash
+dev repo list --submodules --dirty
+dev repo list --submodules --local-only --json
+```
+
 ## 暫停與回收
 
 從目標 checkout 及 runtime 外執行：

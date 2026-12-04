@@ -1115,14 +1115,16 @@ type repoCollectOptions struct {
 	OnRow         func(tui.RepoRow)
 	DeferTopology bool
 	IncludeTries  bool
-	Sessions      []runtime.Session
-	SessionsErr   error
-	SessionsSet   bool
-	Tasks         []*task.Task
-	TasksSet      bool
-	Repos         []repo.Repo
-	ReposSet      bool
-	Limiter       *inventory.Limiter
+	// IncludeSubmodules adds initialized submodule checkouts as their own rows.
+	IncludeSubmodules bool
+	Sessions          []runtime.Session
+	SessionsErr       error
+	SessionsSet       bool
+	Tasks             []*task.Task
+	TasksSet          bool
+	Repos             []repo.Repo
+	ReposSet          bool
+	Limiter           *inventory.Limiter
 }
 
 // collectRepos builds the default repository view: what exists, plus how much
@@ -1139,6 +1141,11 @@ func collectReposWithOptions(ctx context.Context, app *App, rt runtime.Runtime, 
 		if err != nil {
 			return nil, err
 		}
+	}
+	if options.IncludeSubmodules {
+		repos = repo.ExpandSubmodules(ctx, repos, func(path string, err error) {
+			app.warnf("could not list submodules of %s: %v", path, err)
+		})
 	}
 	assets, catalogComplete, err := joinRepoAssets(app, repos)
 	if err != nil {

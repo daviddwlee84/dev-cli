@@ -1512,6 +1512,7 @@ dev repo list --local-only             # at least one branch lacks remote upstre
 dev repo list --multiple-remotes
 dev repo list --multiple-upstreams     # branches track more than one remote
 dev repo list --sizes --json           # full remotes/branches/size contract
+dev repo list --submodules --dirty     # include initialized submodule checkouts
 ```
 
 `no remote`, `local-only branch`, and `multiple upstreams` are distinct facts.
