@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-04
+
 ### Added
 
 - `dev repo list --submodules` also lists the initialized submodule checkouts of
@@ -1651,7 +1653,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
      that feature's last commit, so the CHANGELOG at those commits still lists everything under
      [Unreleased]; this file at HEAD is the accurate record. -->
 
-[Unreleased]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.9...HEAD
+[Unreleased]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.10...HEAD
+[0.3.10]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.8...v0.3.9
 [0.3.8]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.7...v0.3.8
 [0.3.7]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.6...v0.3.7
