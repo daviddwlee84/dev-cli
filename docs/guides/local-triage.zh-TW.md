@@ -21,6 +21,17 @@ dev triage --all                 # 包含 catalog 保留的歷史位置
 
 重新導向輸出時會產生唯讀文字報表。`--json` 提供 schema version 1，包含來源完整度、本機 identity、問題、操作候選、runtime 關聯與整理意圖；既有 `dev work list --json` 維持相容。
 
+## 檢查已納入 superproject 的舊 clone
+
+```bash
+dev repo duplicates --catalog catalog.yaml --json
+dev repo duplicates --catalog catalog.yaml --check-remote /absolute/old-clone --remote origin
+```
+
+使用 [入口清單](submodule-workspaces.md) 找出與 child 的 remote 身分相符、但 Git common dir 獨立的 clone。先看磁碟占用、ignored 路徑與大小、未保存工作、task、runtime 和觀測缺口。容量不是可回收量；linked checkout 的 disposable 規則不適用於整份 clone。
+
+只有明確指定報告中的絕對路徑才會透過 HTTPS 或 SSH 查詢一次 advertised refs。有多個 remote 時必須指定名稱。即使 heads、tags、notes 全部相符，也不代表本機 `.env`、stash、LFS、reflog 或外部相依資料已備份。這個報告不驗證還原能力、不 fetch、push 或移除資料。
+
 ## 盤點內容
 
 掃描合併 configured discovery roots、額外 roots、目前 checkout、catalog/task 的本機路徑，以及支援且可用的 runtime 所觀察到的路徑。盤點所有 registered worktree 與本地分支，包括未 checkout 的分支。以 Git common directory 去重，保留 catalog 中 Try checkout 的獨立身分。Tries root 的直接子目錄只做觀察，不會順便登記 catalog。

@@ -23,6 +23,23 @@ Redirected output is a read-only text report. `--json` returns schema version 1
 with source completeness, exact local identities, findings, action candidates,
 runtime links, and recorded triage intent. Existing `dev work list --json` is unchanged.
 
+## Inspect old standalone clones of superproject children
+
+```bash
+dev repo duplicates --catalog catalog.yaml --json
+dev repo duplicates --catalog catalog.yaml --check-remote /absolute/old-clone --remote origin
+```
+
+Use the [entry list](submodule-workspaces.md) to find independent clones
+matching a child remote. Review disk usage, ignored paths and sizes, unsaved
+work, tasks, runtimes and observation gaps. Usage is not reclaimable space;
+linked-checkout disposable rules do not apply to a whole clone.
+
+Only an explicit listed absolute path requests a live advertisement over HTTPS
+or SSH. Name the remote if more than one is configured. Even exact matching
+heads, tags and notes do not back up `.env`, stash, LFS, reflogs or external
+dependencies. The report does not verify restore, fetch, push or remove data.
+
 ## What is discovered
 
 The scan combines configured discovery roots, additional roots, the current

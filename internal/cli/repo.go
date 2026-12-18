@@ -36,6 +36,8 @@ This is the "what projects do I have?" half of dev, kept separate from the
 	}
 	cmd.AddCommand(
 		newRepoListCmd(app),
+		newRepoTreeCmd(app),
+		newRepoDuplicatesCmd(app),
 		newRepoMarkCmd(app),
 		newRepoContextCmd(app),
 		newRepoBrowseCmd(app),

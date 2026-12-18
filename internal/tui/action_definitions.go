@@ -102,6 +102,13 @@ func newActionRegistry() []ActionSpec {
 		}
 		return ""
 	})
+	add(ViewRepos, listActionRepoSubmodules, "Submodules", "", func(c ActionContext) bool {
+		if c.repo == nil {
+			return false
+		}
+		_, ok := c.repo.submoduleCheckout()
+		return ok
+	}, nil)
 	add(ViewRepos, listActionRepoFavorite, "toggle favorite", "f", parent, func(c ActionContext) string {
 		if c.model.repoFavoriteBusy {
 			return "Saving repository favorite…"

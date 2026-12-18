@@ -1756,6 +1756,19 @@ dev repo context [repo] [flags]
 - `--json` — emit the additive schema-v1 JSON report
 - `--refresh` — refresh external forge and configured fleet observations
 
+### `dev repo duplicates`
+
+Inspect independent clones also declared as catalog children; never remove data
+
+```
+dev repo duplicates [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--check-remote` — Query advertised refs for one listed absolute clone path only
+- `--json` — Print a versioned JSON report
+- `--remote` — Configured fetch remote name for --check-remote (required with multiple remotes)
+
 ### `dev repo flow`
 
 Preview: inspect and run guarded repository lifecycle actions
@@ -2020,6 +2033,17 @@ dev repo sync [repo] [flags]
 ```
 
 - `-a, --all` — every repository under the scan roots
+
+### `dev repo tree`
+
+Show catalog roots and locally observable gitlinks, including uninitialized children
+
+```
+dev repo tree [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--json` — Print a versioned JSON report
 
 ### `dev self`
 

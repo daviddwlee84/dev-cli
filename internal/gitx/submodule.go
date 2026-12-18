@@ -217,6 +217,11 @@ func validateSubmodulePath(root, rel string) error {
 }
 
 func submoduleEntries(ctx context.Context, dir string) ([]SubmoduleNode, error) {
+	return indexedSubmodules(ctx, dir, nil)
+}
+
+// Metadata is optional and never part of the lifecycle graph fingerprint.
+func indexedSubmodules(ctx context.Context, dir string, metadata map[string]ModuleMetadata) ([]SubmoduleNode, error) {
 	index, err := run(ctx, dir, "ls-files", "--stage", "-z")
 	if err != nil {
 		return nil, err
@@ -238,7 +243,11 @@ func submoduleEntries(ctx context.Context, dir string) ([]SubmoduleNode, error) 
 	}
 	// Read the indexed .gitmodules, not a mutable working file or inherited
 	// global configuration. Names and paths are NUL-safe.
-	modules, err := run(ctx, dir, "config", "--null", "--blob", ":.gitmodules", "--get-regexp", `^submodule\..*\.(path|url|update)$`)
+	fields := "path|url|update"
+	if metadata != nil {
+		fields += "|x-policy|x-tier|x-role"
+	}
+	modules, err := run(ctx, dir, "config", "--null", "--blob", ":.gitmodules", "--get-regexp", `^submodule\..*\.(`+fields+`)$`)
 	if err != nil {
 		return nil, fmt.Errorf("read indexed .gitmodules: %w", err)
 	}
@@ -247,6 +256,19 @@ func submoduleEntries(ctx context.Context, dir string) ([]SubmoduleNode, error) 
 		key, value, ok := strings.Cut(record, "\n")
 		if !ok {
 			return nil, errors.New("invalid .gitmodules entry")
+		}
+		if i := strings.LastIndexByte(key, '.'); metadata != nil && i > len("submodule.") {
+			name, field := key[len("submodule."):i], key[i+1:]
+			m := metadata[name]
+			switch field {
+			case "x-policy":
+				m.Policy = value
+			case "x-tier":
+				m.Tier = value
+			case "x-role":
+				m.Role = value
+			}
+			metadata[name] = m
 		}
 		if strings.HasSuffix(key, ".path") {
 			paths[strings.TrimSuffix(strings.TrimPrefix(key, "submodule."), ".path")] = value

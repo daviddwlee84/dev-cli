@@ -65,6 +65,10 @@ See [multi-remote and mirror research](backlog/multi-remote-mirror-recovery.md).
 
 ### P1 · L — Verified backup receipts and safe local eviction
 `dev triage` now supplies local recovery inventory and guarded synchronization/linked-checkout batches; whole-clone eviction remains pending.
+`dev repo duplicates --catalog FILE` identifies independent copies of catalog
+children. Optional `--check-remote PATH` compares advertised refs only; neither
+its result nor its usage estimates constitute a backup receipt.
+
 Explicit Try disposal now offers system Trash and separately approved permanent
 data loss. Verified backup-based reclamation is still pending. Before adding
 `dev reclaim` or calling removal recoverable from a remote, build a fresh preflight that checks

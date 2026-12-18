@@ -8,6 +8,18 @@ tested_with: Claude Code 2.1.259
 
 # Compatibility and known limitations
 
+## Read-only catalog reports
+
+`dev repo tree --catalog FILE --json` and `dev repo duplicates --catalog FILE --json`
+each use `schema_version: 1`, independent of the asset catalog, list and triage
+schemas. `roots[].nodes[]` uses parent and path within a root. Check diagnostics
+for `not_found_locally`, `ambiguous`, `unknown` or `partial` roots. `duplicates[]`
+separates `memberships`, `checkouts`, `usage` and `ref_inventory`.
+
+`match` compares same-name ref object IDs only. `different` does not mean
+unpublished; `not_advertised` does not prove missing objects. `unknown` and
+`not_checked` are not backup evidence.
+
 ## Graduate wizard and remembered names (v0.3.1)
 
 TTY graduation now previews and confirms through the shared CLI/TRY wizard.

@@ -15,6 +15,13 @@ eight-view inventory dashboard below. Preview-labelled `dev repo flow [repo]` is
 TTY-only, plan-first lifecycle view for one canonical repository; it is not a
 dashboard tab or mode. `dev triage` is the cross-repository organizer.
 
+## Submodules in REPOS
+
+Main and linked checkout details show one summary line. Use `Ctrl+O → Submodules`
+for full paths, states, blockers and incomplete observations. Scroll with arrows,
+PgUp/PgDn or the mouse wheel. Esc returns to the same selection and filter.
+This uses loaded observations only; no catalog is required.
+
 ## Eight views
 
 REPOS and REMOTE support `y u` (also row action **copy clone URL**). REPOS reads

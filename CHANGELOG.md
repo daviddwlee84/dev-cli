@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `dev repo tree --catalog FILE` reads a portable YAML entry list and local
+  indexed gitlinks. `dev repo duplicates --catalog FILE` reports independent
+  clones of those children, ignored files and disk usage. Only an explicit
+  `--check-remote PATH` queries advertised refs. Neither command removes data.
+
+### Fixed
+
+- Large submodule lists no longer push REPOS navigation off screen. Use
+  Ctrl+O → Submodules for scrollable details on the selected checkout.
+
 ## [0.3.10] - 2026-12-04
 
 ### Added

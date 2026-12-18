@@ -12,6 +12,14 @@ administration can be pruned before ordinary no-force worktree removal, while
 retained data and child ownership claims still block cleanup. See [Submodule workspaces](docs/guides/submodule-workspaces.md)
 for configuration, inside-out integration and recovery limits.
 
+For a [portable catalog](docs/guides/submodule-workspaces.md), use
+`dev repo tree --catalog catalog.yaml --json` to see the local hierarchy,
+including uninitialized children. In REPOS, Ctrl+O → Submodules shows the
+selected checkout's full scrollable list. To review old standalone copies,
+run `dev repo duplicates --catalog catalog.yaml` first. An optional
+`--check-remote /absolute/clone` compares advertised refs, not backups;
+[ignored files and other local data](docs/guides/local-triage.md) still matter.
+
 Use `dev git submodule add` (or `dev repo add-as-submodule`) to select a known
 repository and add it to this checkout. Choose pinned/default-branch checkout;
 only the new gitlink and `.gitmodules` are staged, with no commit or push.

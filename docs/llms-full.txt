@@ -1123,6 +1123,23 @@ Redirected output is a read-only text report. `--json` returns schema version 1
 with source completeness, exact local identities, findings, action candidates,
 runtime links, and recorded triage intent. Existing `dev work list --json` is unchanged.
 
+## Inspect old standalone clones of superproject children
+
+```bash
+dev repo duplicates --catalog catalog.yaml --json
+dev repo duplicates --catalog catalog.yaml --check-remote /absolute/old-clone --remote origin
+```
+
+Use the [entry list](https://daviddwlee84.github.io/dev-cli/guides/submodule-workspaces/) to find independent clones
+matching a child remote. Review disk usage, ignored paths and sizes, unsaved
+work, tasks, runtimes and observation gaps. Usage is not reclaimable space;
+linked-checkout disposable rules do not apply to a whole clone.
+
+Only an explicit listed absolute path requests a live advertisement over HTTPS
+or SSH. Name the remote if more than one is configured. Even exact matching
+heads, tags and notes do not back up `.env`, stash, LFS, reflogs or external
+dependencies. The report does not verify restore, fetch, push or remove data.
+
 ## What is discovered
 
 The scan combines configured discovery roots, additional roots, the current
@@ -1704,6 +1721,33 @@ Source: https://daviddwlee84.github.io/dev-cli/guides/submodule-workspaces/
 A superproject records commit IDs for its submodules. A complete workspace
 contains the outer worktree and an independent checkout of each child repository.
 It does not copy uncommitted work from the original checkout.
+
+## Find the development entry in a portable catalog
+
+Keep `catalog.yaml` in a private repository. List roots, not their children:
+
+```yaml
+schema_version: 1
+superprojects:
+  - repo: github.com/example/tools-hub
+standalone:
+  - repo: github.com/example/utility
+```
+
+```bash
+dev repo tree --catalog catalog.yaml
+dev repo tree --catalog catalog.yaml --json
+```
+
+Use unique `host/owner/repo` keys (subgroups allowed). Only local scan roots
+and their `origin` identities are matched. Multiple independent copies are
+`ambiguous`; no checkout is picked, initialized or fetched. Each level reads
+its own index, not a remote or pinned revision snapshot. `x-policy`, `x-tier`
+and `x-role` are display hints. `expanded: false` means descendants have not
+been fully inspected, not that none exist.
+
+`dev repo list --submodules` lists initialized rows only. For current checkout
+state and child worktrees, use `dev git submodule status`.
 
 ## Add a repository as a submodule
 
@@ -6108,6 +6152,13 @@ There are three independent full-screen models. Bare `dev` / `dev tui` is the
 eight-view inventory dashboard below. Preview-labelled `dev repo flow [repo]` is a
 TTY-only, plan-first lifecycle view for one canonical repository; it is not a
 dashboard tab or mode. `dev triage` is the cross-repository organizer.
+
+## Submodules in REPOS
+
+Main and linked checkout details show one summary line. Use `Ctrl+O → Submodules`
+for full paths, states, blockers and incomplete observations. Scroll with arrows,
+PgUp/PgDn or the mouse wheel. Esc returns to the same selection and filter.
+This uses loaded observations only; no catalog is required.
 
 ## Eight views
 
@@ -10702,6 +10753,19 @@ dev repo context [repo] [flags]
 - `--json` — emit the additive schema-v1 JSON report
 - `--refresh` — refresh external forge and configured fleet observations
 
+### `dev repo duplicates`
+
+Inspect independent clones also declared as catalog children; never remove data
+
+```
+dev repo duplicates [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--check-remote` — Query advertised refs for one listed absolute clone path only
+- `--json` — Print a versioned JSON report
+- `--remote` — Configured fetch remote name for --check-remote (required with multiple remotes)
+
 ### `dev repo flow`
 
 Preview: inspect and run guarded repository lifecycle actions
@@ -10966,6 +11030,17 @@ dev repo sync [repo] [flags]
 ```
 
 - `-a, --all` — every repository under the scan roots
+
+### `dev repo tree`
+
+Show catalog roots and locally observable gitlinks, including uninitialized children
+
+```
+dev repo tree [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--json` — Print a versioned JSON report
 
 ### `dev self`
 
@@ -12690,6 +12765,18 @@ eviction, mirror synchronization, `tries new`/`clone`, or graduation symlinks.
 Source: https://daviddwlee84.github.io/dev-cli/reference/compatibility/
 
 > Record dev-cli dependencies, upstream preview status, documentation constraints, and behavior that is intentionally incomplete.
+
+## Read-only catalog reports
+
+`dev repo tree --catalog FILE --json` and `dev repo duplicates --catalog FILE --json`
+each use `schema_version: 1`, independent of the asset catalog, list and triage
+schemas. `roots[].nodes[]` uses parent and path within a root. Check diagnostics
+for `not_found_locally`, `ambiguous`, `unknown` or `partial` roots. `duplicates[]`
+separates `memberships`, `checkouts`, `usage` and `ref_inventory`.
+
+`match` compares same-name ref object IDs only. `different` does not mean
+unpublished; `not_advertised` does not prove missing objects. `unknown` and
+`not_checked` are not backup evidence.
 
 ## Graduate wizard and remembered names (v0.3.1)
 
@@ -15750,6 +15837,17 @@ dev triage --all                 # 包含 catalog 保留的歷史位置
 
 重新導向輸出時會產生唯讀文字報表。`--json` 提供 schema version 1，包含來源完整度、本機 identity、問題、操作候選、runtime 關聯與整理意圖；既有 `dev work list --json` 維持相容。
 
+## 檢查已納入 superproject 的舊 clone
+
+```bash
+dev repo duplicates --catalog catalog.yaml --json
+dev repo duplicates --catalog catalog.yaml --check-remote /absolute/old-clone --remote origin
+```
+
+使用 [入口清單](https://daviddwlee84.github.io/dev-cli/zh-TW/guides/submodule-workspaces/) 找出與 child 的 remote 身分相符、但 Git common dir 獨立的 clone。先看磁碟占用、ignored 路徑與大小、未保存工作、task、runtime 和觀測缺口。容量不是可回收量；linked checkout 的 disposable 規則不適用於整份 clone。
+
+只有明確指定報告中的絕對路徑才會透過 HTTPS 或 SSH 查詢一次 advertised refs。有多個 remote 時必須指定名稱。即使 heads、tags、notes 全部相符，也不代表本機 `.env`、stash、LFS、reflog 或外部相依資料已備份。這個報告不驗證還原能力、不 fetch、push 或移除資料。
+
 ## 盤點內容
 
 掃描合併 configured discovery roots、額外 roots、目前 checkout、catalog/task 的本機路徑，以及支援且可用的 runtime 所觀察到的路徑。盤點所有 registered worktree 與本地分支，包括未 checkout 的分支。以 Git common directory 去重，保留 catalog 中 Try checkout 的獨立身分。Tries root 的直接子目錄只做觀察，不會順便登記 catalog。
@@ -16225,6 +16323,27 @@ Source: https://daviddwlee84.github.io/dev-cli/zh-TW/guides/submodule-workspaces
 
 Superproject 以 gitlink 記錄各 submodule 的 commit ID。完整工作區包含外層
 worktree 與各自獨立的子 repository checkout，不會帶入原 checkout 的未提交內容。
+
+## 從可攜式 Catalog 找開發入口
+
+將 `catalog.yaml` 放在自己的 private repo，只列入口，不重複維護 child：
+
+```yaml
+schema_version: 1
+superprojects:
+  - repo: github.com/example/tools-hub
+standalone:
+  - repo: github.com/example/utility
+```
+
+```bash
+dev repo tree --catalog catalog.yaml
+dev repo tree --catalog catalog.yaml --json
+```
+
+每個入口用唯一的 `host/owner/repo`（可包含 subgroup）。指令只比對本機 scan roots 的 `origin`，不連線或初始化。多份獨立 clone 會標記 `ambiguous`，不自選入口。每層依該 checkout 的 index 讀 gitlink 和 `.gitmodules`，不是遠端或 pinned revision 的完整快照。`x-policy`、`x-tier`、`x-role` 僅供顯示。`expanded: false` 表示尚未完整探索，不表示沒有 child。
+
+`dev repo list --submodules` 只列已初始化項目；要看目前 checkout 的狀態和 child worktree，使用 `dev git submodule status`。
 
 ## 把已知 repository 加為 submodule
 
@@ -20140,6 +20259,10 @@ Source: https://daviddwlee84.github.io/dev-cli/zh-TW/guides/tui-repos-bootstrap/
 Standard input/output 都是 terminal 時，直接執行 `dev` 會開啟 interactive dashboard；透過 pipe 執行時會輸出 plain task listing，讓 shell composition 保持可預期。
 
 `dev repo flow [repo]` 是另一個獨立、僅限 TTY 且標示為 preview 的全螢幕介面，不是 dashboard 的 tab 或 view。它聚焦單一 canonical repository 的所有 registered worktrees 與 task-only rows，並把 lifecycle intent、live evidence 與 plan-first actions 並列；完整說明見 [Repository Flow 預覽](https://daviddwlee84.github.io/dev-cli/zh-TW/guides/repository-flow/)。
+
+## REPOS 的 submodule 明細
+
+主列與 linked worktree 只顯示一行統計。選 `Ctrl+O → Submodules` 查看完整路徑、狀態、阻擋原因和不完整的觀測。用方向鍵、PgUp/PgDn 或滾輪捲動，Esc 返回原本的選取與篩選。只使用已載入的資料，不需要 catalog。
 
 ## 八個 view
 
@@ -24491,6 +24614,19 @@ dev repo context [repo] [flags]
 - `--json` — emit the additive schema-v1 JSON report
 - `--refresh` — refresh external forge and configured fleet observations
 
+### `dev repo duplicates`
+
+Inspect independent clones also declared as catalog children; never remove data
+
+```
+dev repo duplicates [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--check-remote` — Query advertised refs for one listed absolute clone path only
+- `--json` — Print a versioned JSON report
+- `--remote` — Configured fetch remote name for --check-remote (required with multiple remotes)
+
 ### `dev repo flow`
 
 Preview: inspect and run guarded repository lifecycle actions
@@ -24755,6 +24891,17 @@ dev repo sync [repo] [flags]
 ```
 
 - `-a, --all` — every repository under the scan roots
+
+### `dev repo tree`
+
+Show catalog roots and locally observable gitlinks, including uninitialized children
+
+```
+dev repo tree [flags]
+```
+
+- `--catalog` — Path to a schema 1 repository catalog YAML file
+- `--json` — Print a versioned JSON report
 
 ### `dev self`
 
@@ -26413,6 +26560,12 @@ Repository open／browse／remote／search 體驗保持原樣。本版不新增�
 Source: https://daviddwlee84.github.io/dev-cli/zh-TW/reference/compatibility/
 
 > 記錄 dev-cli dependencies、upstream preview status、documentation constraints 與刻意未完成的 behavior。
+
+## Catalog 唯讀報告
+
+`dev repo tree --catalog FILE --json` 和 `dev repo duplicates --catalog FILE --json` 各自使用 `schema_version: 1`，不改變既有 catalog、`list` 或 `triage` 格式。`roots[].nodes[]` 用 parent 和 path 表達同一入口下的 gitlink。入口可能是 `not_found_locally`、`ambiguous`、`unknown` 或 `partial`，請查看 diagnostics。`duplicates[]` 分開列出 `memberships`、`checkouts`、`usage` 和 `ref_inventory`。
+
+`match` 只比對同名 ref 的 object ID。`different` 不代表未 push，`not_advertised` 不表示遠端不存在物件。`unknown` 和 `not_checked` 都不是備份證據。
 
 ## Graduate wizard 與記住的名稱（v0.3.1）
 

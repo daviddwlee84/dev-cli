@@ -152,6 +152,15 @@ func (m Model) updateActionMenuMouse(event tea.MouseEvent) (tea.Model, tea.Cmd) 
 	if event.X < 0 || event.X >= width || event.Y < 0 || event.Y >= height-1 {
 		return m, nil
 	}
+	if m.overlay.kind == overlaySubmodules {
+		switch event.Button {
+		case tea.MouseButtonWheelUp:
+			m.scrollActionBody(-mouseWheelRows)
+		case tea.MouseButtonWheelDown:
+			m.scrollActionBody(mouseWheelRows)
+		}
+		return m, nil
+	}
 	if event.Button == tea.MouseButtonWheelUp || event.Button == tea.MouseButtonWheelDown {
 		if m.overlay.body != "" && event.Y < m.buildActionMenuLayout().firstOptionY {
 			delta := mouseWheelRows

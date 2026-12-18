@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/daviddwlee84/dev-cli/internal/agentmcp"
 	"github.com/daviddwlee84/dev-cli/internal/agentskill"
 	"github.com/daviddwlee84/dev-cli/internal/config"
@@ -27,6 +28,12 @@ func (m Model) listHeight() int {
 	// terminal width.
 	fixed := 2 + m.listPreambleLines() + 1 + lineCount(m.renderDetail()) + 1 + lineCount(m.renderFooter())
 	h := m.height - fixed
+	if m.view == ViewRepos {
+		if m.count() > h {
+			h-- // scroll note, even in a very short terminal
+		}
+		return max(1, h)
+	}
 	if h < 3 {
 		return 3
 	}
@@ -108,6 +115,16 @@ func (m Model) renderDashboard() string {
 	b.WriteString(m.renderDetail())
 	b.WriteString("\n")
 	b.WriteString(m.renderFooter())
+	if m.view == ViewRepos && m.width > 0 && m.height > 0 {
+		lines := strings.Split(b.String(), "\n")
+		if len(lines) > m.height {
+			return ansi.Truncate("Enlarge terminal to show REPOS", m.width, "…")
+		}
+		for i, line := range lines {
+			lines[i] = ansi.Truncate(line, m.width, "…")
+		}
+		return strings.Join(lines, "\n")
+	}
 	return b.String()
 }
 
@@ -1439,6 +1456,7 @@ func (m Model) renderDetail() string {
 			fmt.Sprintf("  %s  %s", styleDim.Render("owner"), checkout.Ownership),
 			fmt.Sprintf("  %s %s", styleDim.Render("ready"), repocontext.AssessLocal(item.Repo.Context, item.CheckoutIndex, config.Hostname()).Summary()),
 		}
+		git := len(lines)
 		if checkout.StatusErr != nil {
 			lines = append(lines, fmt.Sprintf("  %s  %s", styleDim.Render("git"), styleErr.Render(checkout.StatusErr.Error())))
 		} else if checkout.Status.Dirty() {
@@ -1447,18 +1465,14 @@ func (m Model) renderDetail() string {
 				lines = append(lines, fmt.Sprintf("  %s %s", styleDim.Render("types"), types))
 			}
 		}
-		for _, n := range checkout.Submodules {
-			lines = append(lines, fmt.Sprintf("  submodule %s · %s · %s", n.Path, n.State, strings.Join(n.Blockers, "; ")))
-		}
-		if checkout.SubmoduleErr != nil {
-			lines = append(lines, "  submodules: "+checkout.SubmoduleErr.Error())
-		}
+		state := len(lines)
 		if checkout.Worktree.Locked {
 			lines = append(lines, fmt.Sprintf("  %s %s", styleDim.Render("state"), styleDrift.Render("locked")))
 		}
 		if checkout.Worktree.Prunable || !checkout.Exists {
 			lines = append(lines, fmt.Sprintf("  %s %s", styleDim.Render("state"), styleDrift.Render("prunable; checkout missing")))
 		}
+		live := len(lines)
 		if item.Repo.Context.RuntimeErr != nil {
 			lines = append(lines, "  "+styleDim.Render("live")+"  "+styleErr.Render("unavailable"))
 		} else if len(checkout.Sessions) == 0 {
@@ -1486,7 +1500,7 @@ func (m Model) renderDetail() string {
 		} else {
 			lines = append(lines, "  "+styleDim.Render("tasks")+" "+styleDim.Render("untracked"))
 		}
-		return strings.Join(lines, "\n") + "\n"
+		return m.repoDetail(lines, checkout, 3, state, git, len(lines)-1, live)
 	}
 
 	if r, ok := m.currentRepo(); ok {
@@ -1523,6 +1537,7 @@ func (m Model) renderDetail() string {
 					strings.Join(r.Topology.UpstreamRemotes, ", ")))
 			}
 		}
+		git := len(lines)
 		if r.Status.Dirty() {
 			lines = append(lines, fmt.Sprintf("  %s %s", styleDim.Render("git  "), r.Status.Breakdown()))
 			if types := r.Status.TypeBreakdown(); types != "" {
@@ -1532,14 +1547,8 @@ func (m Model) renderDetail() string {
 		if r.Repo.Category != "" {
 			lines = append(lines, fmt.Sprintf("  %s  %s", styleDim.Render("group"), r.Repo.Category))
 		}
-		if len(r.Context.Checkouts) > 0 {
-			for _, n := range r.Context.Checkouts[0].Submodules {
-				lines = append(lines, fmt.Sprintf("  submodule %s · %s · %s", n.Path, n.State, strings.Join(n.Blockers, "; ")))
-			}
-			if err := r.Context.Checkouts[0].SubmoduleErr; err != nil {
-				lines = append(lines, "  submodules: "+err.Error())
-			}
-		}
+		checkout, _ := r.Context.Main()
+		live := len(lines)
 		if r.Context.RuntimeErr != nil {
 			lines = append(lines, fmt.Sprintf("  %s  %s", styleDim.Render("live"), styleErr.Render("unavailable")))
 		} else if sessions := r.Sessions(); len(sessions) > 0 {
@@ -1576,7 +1585,7 @@ func (m Model) renderDetail() string {
 			lines = append(lines, "  "+styleDim.Render("tasks")+" "+
 				styleDim.Render("none — press s to start one here"))
 		}
-		return strings.Join(lines, "\n") + "\n"
+		return m.repoDetail(lines, checkout, 1, git, len(lines)-1, live)
 	}
 
 	row, ok := m.currentTask()
