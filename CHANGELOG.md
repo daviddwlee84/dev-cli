@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-18
+
 ### Added
 
 - `dev repo tree --catalog FILE` reads a portable YAML entry list and local
@@ -1665,7 +1667,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
      that feature's last commit, so the CHANGELOG at those commits still lists everything under
      [Unreleased]; this file at HEAD is the accurate record. -->
 
-[Unreleased]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.10...HEAD
+[Unreleased]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.11...HEAD
+[0.3.11]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.8...v0.3.9
 [0.3.8]: https://github.com/daviddwlee84/dev-cli/compare/v0.3.7...v0.3.8
