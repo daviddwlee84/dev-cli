@@ -9,6 +9,12 @@ lang: zh-TW
 
 # 相容性與已知限制
 
+## Catalog 唯讀報告
+
+`dev repo tree --catalog FILE --json` 和 `dev repo duplicates --catalog FILE --json` 各自使用 `schema_version: 1`，不改變既有 catalog、`list` 或 `triage` 格式。`roots[].nodes[]` 用 parent 和 path 表達同一入口下的 gitlink。入口可能是 `not_found_locally`、`ambiguous`、`unknown` 或 `partial`，請查看 diagnostics。`duplicates[]` 分開列出 `memberships`、`checkouts`、`usage` 和 `ref_inventory`。
+
+`match` 只比對同名 ref 的 object ID。`different` 不代表未 push，`not_advertised` 不表示遠端不存在物件。`unknown` 和 `not_checked` 都不是備份證據。
+
 ## Graduate wizard 與記住的名稱（v0.3.1）
 
 TTY graduation 改用 CLI／TRY 共用 wizard 預覽並確認。`--yes` 與非 TTY

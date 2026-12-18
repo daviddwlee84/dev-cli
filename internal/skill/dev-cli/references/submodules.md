@@ -1,5 +1,20 @@
 # Submodule workspaces
 
+## Find existing components
+
+`dev repo tree --catalog FILE --json` takes a schema 1 YAML file listing
+`superprojects` and/or `standalone` entries (`repo: host/owner/name`). Read
+`roots[].nodes[]` by parent and path; unexpanded nodes may have more children.
+Use `dev repo list --submodules` for initialized local rows, or `dev git
+submodule status` in the checkout for worktree ownership. REPOS → Ctrl+O →
+Submodules shows loaded details. Do not initialize, change pins or assume
+ownership of a skill-created worktree on the strength of a listing.
+
+`dev repo duplicates --catalog FILE --json` inventories old independent clones.
+Only with user authorization, add `--check-remote /absolute/clone` and, for
+multiple remotes, `--remote NAME`. This reads advertised refs, not LFS or
+restore evidence. Preserve ignored files and local-only work; never delete.
+
 ## Add a known repository
 
 ```bash

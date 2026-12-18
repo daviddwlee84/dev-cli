@@ -12,6 +12,14 @@ administration can be pruned before ordinary no-force worktree removal, while
 retained data and child ownership claims still block cleanup. See [Submodule workspaces](docs/guides/submodule-workspaces.md)
 for configuration, inside-out integration and recovery limits.
 
+For a [portable catalog](docs/guides/submodule-workspaces.md), use
+`dev repo tree --catalog catalog.yaml --json` to see the local hierarchy,
+including uninitialized children. In REPOS, Ctrl+O → Submodules shows the
+selected checkout's full scrollable list. To review old standalone copies,
+run `dev repo duplicates --catalog catalog.yaml` first. An optional
+`--check-remote /absolute/clone` compares advertised refs, not backups;
+[ignored files and other local data](docs/guides/local-triage.md) still matter.
+
 Use `dev git submodule add` (or `dev repo add-as-submodule`) to select a known
 repository and add it to this checkout. Choose pinned/default-branch checkout;
 only the new gitlink and `.gitmodules` are staged, with no commit or push.
@@ -181,7 +189,7 @@ The manifest for each release is also attached to the GitHub release as
 
 ```bash
 go install github.com/daviddwlee84/dev-cli/cmd/dev@latest
-# Pin @v0.3.10 instead when you need a reproducible install.
+# Pin @v0.3.11 instead when you need a reproducible install.
 # Or from a checkout: make install  # also installs the bundled agent skill
 ```
 
@@ -225,7 +233,7 @@ pkg update && pkg upgrade -y && pkg install golang clang git curl
 stage="$(mktemp -d "$HOME/.local/bin/.dev-build.XXXXXX")" && (
   trap 'rm -rf "$stage"' EXIT
   set -e
-  version=v0.3.10
+  version=v0.3.11
   asset="dev-cli_${version}_source.tar.gz"
   base="https://github.com/daviddwlee84/dev-cli/releases/download/$version"
   cd "$stage"

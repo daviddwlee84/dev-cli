@@ -22,6 +22,7 @@ const (
 	overlayTryForm
 	overlayTryConfirm
 	overlayTriageReceipt
+	overlaySubmodules
 )
 
 type formField struct {
@@ -225,6 +226,23 @@ func (m Model) actionMenuWindow() ([]int, int, int) {
 
 func (m Model) updateOverlay(message tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch m.overlay.kind {
+	case overlaySubmodules:
+		_, height := m.popupContentSize()
+		switch message.String() {
+		case "esc", "q":
+			m.overlay = overlayState{}
+		case "j", "down":
+			m.scrollActionBody(1)
+		case "k", "up":
+			m.scrollActionBody(-1)
+		case "pgdown", "ctrl+d":
+			m.scrollActionBody(max(1, height-1))
+		case "pgup", "ctrl+u":
+			m.scrollActionBody(-max(1, height-1))
+		case "f":
+			m.popupExpanded = !m.popupExpanded
+		}
+		return m, nil
 	case overlayTriageReceipt:
 		if message.String() == "esc" || message.String() == "enter" || message.String() == "q" {
 			m.overlay = overlayState{}
@@ -465,6 +483,9 @@ func (m Model) actionBodyWindow() ([]string, int, int) {
 	width, height := m.popupContentSize()
 	lines := strings.Split(ansi.Hardwrap(m.overlay.body, max(1, width), true), "\n")
 	capacity := max(1, height-9)
+	if m.overlay.kind == overlaySubmodules {
+		capacity = max(1, height-1) // position and key hints only
+	}
 	start := min(max(0, m.overlay.scroll), max(0, len(lines)-capacity))
 	return lines, start, min(len(lines), start+capacity)
 }
@@ -496,6 +517,9 @@ func (m Model) actionMenuOptionAt(x, y int) (int, bool) {
 }
 
 func (m Model) renderOverlay() string {
+	if m.overlay.kind == overlaySubmodules {
+		return m.renderSubmodules()
+	}
 	if m.overlay.kind == overlayHelp {
 		return m.renderHelpPopup()
 	}

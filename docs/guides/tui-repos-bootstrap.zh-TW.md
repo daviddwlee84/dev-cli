@@ -16,6 +16,10 @@ Standard input/output 都是 terminal 時，直接執行 `dev` 會開啟 interac
 
 `dev repo flow [repo]` 是另一個獨立、僅限 TTY 且標示為 preview 的全螢幕介面，不是 dashboard 的 tab 或 view。它聚焦單一 canonical repository 的所有 registered worktrees 與 task-only rows，並把 lifecycle intent、live evidence 與 plan-first actions 並列；完整說明見 [Repository Flow 預覽](repository-flow.zh-TW.md)。
 
+## REPOS 的 submodule 明細
+
+主列與 linked worktree 只顯示一行統計。選 `Ctrl+O → Submodules` 查看完整路徑、狀態、阻擋原因和不完整的觀測。用方向鍵、PgUp/PgDn 或滾輪捲動，Esc 返回原本的選取與篩選。只使用已載入的資料，不需要 catalog。
+
 ## 八個 view
 
 REPOS／REMOTE 支援 `y u`，row action menu 也有 **copy clone URL**。REPOS 只在

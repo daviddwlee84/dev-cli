@@ -12,6 +12,27 @@ lang: zh-TW
 Superproject 以 gitlink 記錄各 submodule 的 commit ID。完整工作區包含外層
 worktree 與各自獨立的子 repository checkout，不會帶入原 checkout 的未提交內容。
 
+## 從可攜式 Catalog 找開發入口
+
+將 `catalog.yaml` 放在自己的 private repo，只列入口，不重複維護 child：
+
+```yaml
+schema_version: 1
+superprojects:
+  - repo: github.com/example/tools-hub
+standalone:
+  - repo: github.com/example/utility
+```
+
+```bash
+dev repo tree --catalog catalog.yaml
+dev repo tree --catalog catalog.yaml --json
+```
+
+每個入口用唯一的 `host/owner/repo`（可包含 subgroup）。指令只比對本機 scan roots 的 `origin`，不連線或初始化。多份獨立 clone 會標記 `ambiguous`，不自選入口。每層依該 checkout 的 index 讀 gitlink 和 `.gitmodules`，不是遠端或 pinned revision 的完整快照。`x-policy`、`x-tier`、`x-role` 僅供顯示。`expanded: false` 表示尚未完整探索，不表示沒有 child。
+
+`dev repo list --submodules` 只列已初始化項目；要看目前 checkout 的狀態和 child worktree，使用 `dev git submodule status`。
+
 ## 把已知 repository 加為 submodule
 
 ```bash

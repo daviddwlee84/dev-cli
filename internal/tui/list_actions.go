@@ -26,6 +26,7 @@ const (
 	listActionRepoCreate
 	listActionRepoMetadata
 	listActionRepoFavorite
+	listActionRepoSubmodules
 	listActionRepoDemote
 	listActionStartWorktree
 	listActionStartDirect
@@ -664,6 +665,8 @@ func (m Model) executeListAction(action listAction) (tea.Model, tea.Cmd) {
 		return m, runExecProcess(process, func(runErr error) tea.Msg {
 			return actionMsg{status: "repository wizard completed", forceSizes: true, err: runErr}
 		})
+	case listActionRepoSubmodules:
+		return m.openSubmodules(), nil
 	case listActionRepoFavorite:
 		return m.toggleRepoFavorite()
 	case listActionRepoMetadata:

@@ -12,6 +12,33 @@ A superproject records commit IDs for its submodules. A complete workspace
 contains the outer worktree and an independent checkout of each child repository.
 It does not copy uncommitted work from the original checkout.
 
+## Find the development entry in a portable catalog
+
+Keep `catalog.yaml` in a private repository. List roots, not their children:
+
+```yaml
+schema_version: 1
+superprojects:
+  - repo: github.com/example/tools-hub
+standalone:
+  - repo: github.com/example/utility
+```
+
+```bash
+dev repo tree --catalog catalog.yaml
+dev repo tree --catalog catalog.yaml --json
+```
+
+Use unique `host/owner/repo` keys (subgroups allowed). Only local scan roots
+and their `origin` identities are matched. Multiple independent copies are
+`ambiguous`; no checkout is picked, initialized or fetched. Each level reads
+its own index, not a remote or pinned revision snapshot. `x-policy`, `x-tier`
+and `x-role` are display hints. `expanded: false` means descendants have not
+been fully inspected, not that none exist.
+
+`dev repo list --submodules` lists initialized rows only. For current checkout
+state and child worktrees, use `dev git submodule status`.
+
 ## Add a repository as a submodule
 
 ```bash

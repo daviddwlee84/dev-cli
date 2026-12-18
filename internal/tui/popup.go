@@ -15,7 +15,7 @@ func (r popupRect) contains(x, y int) bool {
 }
 
 func (m Model) sharedPopup() bool {
-	return m.overlay.kind == overlayHelp || m.overlay.kind == overlayActionMenu
+	return m.overlay.kind == overlayHelp || m.overlay.kind == overlayActionMenu || m.overlay.kind == overlaySubmodules
 }
 
 func (m Model) popupBounds() popupRect {
@@ -160,6 +160,12 @@ func (m *Model) popupScrollTo(y int) {
 		loc := m.helpLocation()
 		loc.scroll = max(0, min(layout.total-layout.visible, (y-layout.contentY)*max(0, layout.total-layout.visible)/max(1, layout.visible-1)))
 		m.setHelpLocation(loc)
+		return
+	}
+	if m.overlay.kind == overlaySubmodules {
+		lines, start, end := m.actionBodyWindow()
+		last := len(lines) - (end - start)
+		m.overlay.scroll = min(last, max(0, y*last/max(1, end-start-1)))
 		return
 	}
 	layout := m.buildActionMenuLayout()

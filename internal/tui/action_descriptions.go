@@ -59,6 +59,8 @@ func actionGuidance(view View, id listAction) (string, string) {
 			return "Add a repository thought", "Attach a durable quick note to the selected canonical repository, including when a linked worktree is selected."
 		case listActionBrowseNotes:
 			return "Browse repository thoughts", "Read, search and manage the selected repository's notes."
+		case listActionRepoSubmodules:
+			return "Inspect submodules", "Review the selected checkout’s loaded submodule paths, states, blockers and scan errors. Scroll with ↑/↓, PgUp/PgDn or the wheel. Esc returns to the list. This does not initialize or fetch anything."
 		case listActionRepoFavorite:
 			return "Favorite a repository", "Press f on a repository parent to add or remove a durable local favorite. Favorites stay above other matching repositories and refresh first; this does not create a task or change Git."
 		case listActionRepoMetadata:

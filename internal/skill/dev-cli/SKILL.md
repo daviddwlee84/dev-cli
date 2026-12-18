@@ -45,7 +45,7 @@ others require preview/apply. Do not preload manuals or run routine diagnostics.
 - Skill/MCP/instruction transfers, updates or removal: [transfers](references/agent-interop.md), [maintenance](references/skills-management.md).
 - [Snippets](references/snippets.md).
 - PR/MR pages, diffnav, gh-dash, checkout and merge: [pull requests](references/pull-requests.md).
-- Recursive Git children: [submodules](references/submodules.md).
+- Catalog, duplicate clones and [submodules](references/submodules.md).
 
 ## Unexpected dev failures
 
