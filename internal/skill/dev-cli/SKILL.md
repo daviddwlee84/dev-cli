@@ -1,6 +1,6 @@
 ---
 name: dev-cli
-description: Use dev for repository discovery and setup, task and worktree lifecycle, agent handoffs, SSH hosts, fleet operations, dotfile setup, repository notes, skill or MCP inventory, secret/privacy hygiene, and feedback for unexpected dev failures.
+description: Use dev for disk usage and storage advice, repository discovery and setup, task and worktree lifecycle, agent handoffs, SSH hosts, fleet operations, dotfile setup, repository notes, skill or MCP inventory, secret/privacy hygiene, and feedback for unexpected dev failures.
 ---
 
 # dev-cli
@@ -16,6 +16,15 @@ for shortcuts, REPOS favorites/validated navigation and Try graduation/demotion;
 dashboard details: `dev help tui`.
 Prefer supported JSON. Read help before mutation: some actions apply immediately,
 others require preview/apply. Do not preload manuals or run routine diagnostics.
+
+## Storage
+
+Use `dev disk scan --json` for project and cache measurements, `dev disk volumes`
+for physical backing, and `dev disk advise --path PATH` for placement. Check
+warnings, measurement age and shared storage before interpreting estimates.
+Preview individual dev caches with `dev self cache clear NAME --dry-run`.
+Omitting the flag immediately clears that cache. Get explicit selection before
+clearing. Never infer permission to delete or relocate from a report.
 
 ## Preserve these boundaries
 

@@ -111,7 +111,7 @@ func addCommandCatalog(root *cobra.Command, app *App) {
 	self := commandFamily("self", "Configure, diagnose and maintain dev itself",
 		newConfigCmd(app), newCacheCmd(app), newDoctorCmd(app), newVersionCmd(app),
 		newUpgradeCmd(app), newCompletionCmd(app), newShellInitCmd(app), newFeedbackCmd(app))
-	root.AddCommand(work, repositories, tries, git, agent, activity, self,
+	root.AddCommand(newDiskCmd(app), work, repositories, tries, git, agent, activity, self,
 		newSnippetCmd(app, false), newSSHCmd(app), newFleetCmd(app), newDotfileCmd(app),
 		newPRCmd(app), newSummaryCmd(app), newTriageCmd(app), newStatusCmd(app), newTUICmd(app), newHelpTopicCmd(app),
 		newRetireCoordinatorCmd(app))

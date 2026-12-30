@@ -83,7 +83,8 @@ func cacheItems() []cacheItem {
 }
 
 func newCacheClearCmd(app *App) *cobra.Command {
-	return &cobra.Command{
+	var dry bool
+	cmd := &cobra.Command{
 		Use:       "clear <skills|repos|remote|notes|fleet|ssh-discovery|size|gitignore|licenses|all>",
 		Short:     "Remove a regenerable cache",
 		Args:      cobra.ExactArgs(1),
@@ -104,6 +105,29 @@ func newCacheClearCmd(app *App) *cobra.Command {
 			}
 			if len(targets) == 0 {
 				return fmt.Errorf("unknown cache %q: want skills, repos, remote, notes, fleet, size, gitignore, licenses or all", args[0])
+			}
+			if dry {
+				for _, item := range targets {
+					paths := []string{item.path}
+					if item.name == "notes" {
+						paths = append(paths, item.path+"-wal", item.path+"-shm")
+					}
+					for _, path := range paths {
+						info, e := os.Lstat(path)
+						if os.IsNotExist(e) {
+							continue
+						} else if e != nil {
+							return e
+						}
+						size := info.Size()
+						if info.IsDir() {
+							size, _, _ = cacheInfo(path)
+						}
+						fmt.Fprintf(app.Out, "Would remove %s %q (~%s)\n", item.name, config.Contract(path), humanBytes(size))
+					}
+				}
+				fmt.Fprintln(app.Out, "Preview only. No caches removed.")
+				return nil
 			}
 			removed := 0
 			for _, item := range targets {
@@ -126,6 +150,8 @@ func newCacheClearCmd(app *App) *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().BoolVar(&dry, "dry-run", false, "Preview selected cache paths without removing them")
+	return cmd
 }
 
 func cacheInfo(path string) (size int64, modified time.Time, exists bool) {

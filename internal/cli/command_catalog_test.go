@@ -20,7 +20,7 @@ func TestCanonicalCommandCatalogAndShortcutIsolation(t *testing.T) {
 			visible = append(visible, cmd.Name())
 		}
 	}
-	want := strings.Fields("activity agent dotfile fleet git help pr repo self snippet ssh status summary triage tries tui work")
+	want := strings.Fields("activity agent disk dotfile fleet git help pr repo self snippet ssh status summary triage tries tui work")
 	if !reflect.DeepEqual(visible, want) {
 		t.Fatalf("visible roots = %v, want %v", visible, want)
 	}

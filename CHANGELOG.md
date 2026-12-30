@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `dev disk` reports development storage, rebuild costs and volume placement
+  options. `dev self cache clear <name> --dry-run` previews the existing action.
+
 ## [0.3.11] - 2026-12-18
 
 ### Added

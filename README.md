@@ -2,6 +2,11 @@
 
 A thin glue layer over git, worktrees, forges and agent runtimes.
 
+Run `dev disk` for the largest local development files and caches. Use
+`dev disk scan --kind rust --min-size 100MiB` to focus on Rust builds or
+`dev disk advise --path ~/datasets` for placement advice. Inspect device
+relationships with `dev disk volumes`. See `dev help storage` for limitations.
+
 Submodule superprojects can use a complete worktree with independently
 initialized child repositories. Clone/worktree creation defaults to recursive
 initialization at committed gitlinks; `start --submodule PATH` selects which

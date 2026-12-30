@@ -925,6 +925,67 @@ dev agent skill update <skill> [flags]
 - `-r, --repo` — project repository or explicit checkout path
 - `-y, --yes` — skip dev's confirmation
 
+### `dev disk`
+
+Inspect development storage and placement options
+
+```
+dev disk [flags]
+```
+
+- `--json` — Emit a structured disk report
+- `--kind` — Filter by rust, python, node, go, data, dev or other
+- `--min-size` — Minimum allocated size, e.g. 500MiB
+- `--older-than` — Filter by newest file modification, e.g. 14d or 48h
+- `--path` — Inspect an explicit path instead of default roots (repeatable)
+- `--refresh` — Bypass the two-minute local measurement cache
+- `--repo` — Limit discovery to this repository and its worktrees
+- `--top` — Largest entries to show (0 for all)
+
+### `dev disk advise`
+
+Review rebuild costs and external storage options
+
+```
+dev disk advise [flags]
+```
+
+- `--json` — Emit a structured disk report
+- `--kind` — Filter by rust, python, node, go, data, dev or other
+- `--min-size` — Minimum allocated size, e.g. 500MiB
+- `--older-than` — Filter by newest file modification, e.g. 14d or 48h
+- `--path` — Inspect an explicit path instead of default roots (repeatable)
+- `--refresh` — Bypass the two-minute local measurement cache
+- `--repo` — Limit discovery to this repository and its worktrees
+- `--top` — Largest entries to show (0 for all)
+
+### `dev disk scan`
+
+Measure project outputs and developer caches
+
+```
+dev disk scan [flags]
+```
+
+- `--json` — Emit a structured disk report
+- `--kind` — Filter by rust, python, node, go, data, dev or other
+- `--min-size` — Minimum allocated size, e.g. 500MiB
+- `--older-than` — Filter by newest file modification, e.g. 14d or 48h
+- `--path` — Inspect an explicit path instead of default roots (repeatable)
+- `--refresh` — Bypass the two-minute local measurement cache
+- `--repo` — Limit discovery to this repository and its worktrees
+- `--top` — Largest entries to show (0 for all)
+
+### `dev disk volumes`
+
+Show mounted storage, physical drives and free space
+
+```
+dev disk volumes [flags]
+```
+
+- `--json` — Emit a structured disk report
+
 ### `dev dotfile`
 
 Inspect and manage local dotfiles through native chezmoi
@@ -2066,8 +2127,10 @@ dev self cache
 Remove a regenerable cache
 
 ```
-dev self cache clear <skills|repos|remote|notes|fleet|ssh-discovery|size|gitignore|licenses|all>
+dev self cache clear <skills|repos|remote|notes|fleet|ssh-discovery|size|gitignore|licenses|all> [flags]
 ```
+
+- `--dry-run` — Preview selected cache paths without removing them
 
 ### `dev self cache list`
 
