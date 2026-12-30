@@ -1,6 +1,6 @@
 ---
 name: dev-cli
-description: Use dev for repository discovery and setup, task and worktree lifecycle, agent handoffs, SSH hosts, fleet operations, dotfile setup, repository notes, skill or MCP inventory, secret/privacy hygiene, and feedback for unexpected dev failures.
+description: Use dev for disk usage, repository discovery and setup, task and worktree lifecycle, agent handoffs, SSH hosts, fleet operations, dotfile setup, repository notes, skill or MCP inventory, secret/privacy hygiene, and feedback for unexpected dev failures.
 ---
 
 # dev-cli
@@ -8,7 +8,7 @@ description: Use dev for repository discovery and setup, task and worktree lifec
 Git owns code; a dev task records a branch-backed change stream. Work items may
 span streams and agent sessions; runtimes remain host-local.
 
-## Discover what you need
+## Discovery
 
 Use leaf `--help` for syntax, `dev help <topic>` for workflows, and
 `dev help --tree` for families. See [navigation](references/command-navigation.md)
@@ -37,7 +37,7 @@ others require preview/apply. Do not preload manuals or run routine diagnostics.
 - Worktrees/lifecycle: [ownership](references/worktree-ownership.md), [lifecycle](references/task-lifecycle.md).
 - Agents/prompts: [agents](references/parallel-agents.md), [handoffs](references/prompt-handoffs.md).
 - History retention, exact sessions and co-commit: [artifacts](references/ai-artifacts.md).
-- Cleanup: [retirement](references/agent-retirement.md), [triage](references/local-triage.md).
+- Cleanup: [retirement](references/agent-retirement.md), [triage and storage](references/local-triage.md).
 - Hygiene/scans/redaction: [hygiene](references/hygiene.md).
 - Forks/setup/organization: [setup](references/repository-bootstrap.md), [bootstrap](references/bootstrap.md).
 - SSH/fleet: [SSH](references/ssh-hosts.md).

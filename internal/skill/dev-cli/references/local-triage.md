@@ -177,3 +177,12 @@ Apply locks and rereads the exact catalog record; a reappeared directory or
 changed authority rejects the plan. It removes only that catalog record and
 writes an audit result; it never deletes project files, note Markdown, or stats.
 Permanent batch deletion and ordinary canonical-repository deletion are excluded.
+
+## Storage
+
+Use `dev disk scan --json` for project and cache measurements, `dev disk volumes`
+for physical backing, and `dev disk advise --path PATH` for placement. Check
+warnings, measurement age and shared storage before interpreting estimates.
+Preview individual dev caches with `dev self cache clear NAME --dry-run`.
+Omitting the flag immediately clears that cache. Get explicit selection before
+clearing. Never infer permission to delete or relocate from a report.

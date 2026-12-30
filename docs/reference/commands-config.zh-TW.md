@@ -1133,3 +1133,30 @@ optional、帶時間的觀測。既有 remote JSON／cache v2 與 snippet JSON s
 嘗試時間。缺欄位／null 不代表零，inventory `complete` 與統計分開。舊快取仍可讀；
 GraphQL 權限不足或較舊 GitLab schema 只使統計不可用，repository 列表仍可操作。
 請見 [dashboard 指南](../guides/dashboard-actions.zh-TW.md)。
+
+## 開發儲存空間
+
+`dev disk` 顯示最大的十筆資料。`dev disk scan` 統計已設定的儲存庫、已初始化的子模組、
+已登錄的工作樹和常見開發快取。用 `--repo NAME` 限定儲存庫，或重複指定 `--path DIR`
+取代預設探索。兩者並用會合併範圍。略過 Git 中繼資料與符號連結，父目錄扣除已列出的
+子項目。Rust 建置目錄需有 Cargo 清單或建置標記。特殊路徑或暫存目錄請用 `--path`。
+
+```sh
+dev disk volumes --json
+dev disk scan --kind rust --top 20 --older-than 14d --min-size 100MiB --refresh
+dev disk advise --path ~/datasets
+dev self cache clear size --dry-run
+```
+
+`--kind` 可用 rust、python、node、go、data、dev 或 other。先過濾再排序。
+修改時間無法證明上次使用時間。量測快取最多沿用兩分鐘，指定路徑會略過快取。
+JSON 含 `volumes`、`items`、`measured_at`、`cached` 與 `warnings`。
+容量不含目錄本身。可取得時，`allocated_bytes` 對硬連結只計一次，
+`estimated_reclaimable_bytes` 排除多重連結。空值表示未知或不適合估算。
+複製區塊與快照可能讓實際回收空間較少。
+
+`dev disk advise` 優先建議將編譯產物及常用模型放在 SSD。冷資料應先備份再評估外移。
+剩餘低於 10% 或 20 GiB 時警告，低於 5% 或 10 GiB 時標示嚴重。
+macOS 和 Linux 會盡可能顯示卷宗關係。加總容量前請確認 `physical` 與
+`backing_mount`。Windows 保留邏輯容量掃描，硬體資訊標為未知。
+磁碟指令不刪檔或搬移。清理 dev 快取若省略 `--dry-run` 會立即執行。

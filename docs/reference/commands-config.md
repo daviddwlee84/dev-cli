@@ -1286,3 +1286,38 @@ counts never mean zero. Inventory `complete` remains independent of statistics.
 Old caches remain readable. Missing GraphQL permissions or older GitLab schemas
 leave counts unavailable while repositories remain usable. See the
 [dashboard guide](../guides/dashboard-actions.md#remote-statistics-and-sorting).
+
+## Development storage
+
+`dev disk` shows the ten largest entries. `dev disk scan` reports all nonempty
+buckets in configured repositories, initialized submodules, registered worktrees
+and known development caches. Use `--repo NAME` to scope to a repository, or
+repeat `--path DIR` to measure explicit paths instead of default discovery.
+Combine them to include both. Git metadata and symbolic links are skipped.
+Nested buckets own their bytes, so a parent row excludes separately listed
+children. Rust build directories need a Cargo manifest or build marker.
+Use `--path` for unusual build roots and scratch directories.
+
+```sh
+dev disk volumes --json
+dev disk scan --kind rust --top 20 --older-than 14d --min-size 100MiB --refresh
+dev disk advise --path ~/datasets
+dev self cache clear size --dry-run
+```
+
+`--kind` accepts rust, python, node, go, data, dev and other. Filters apply
+before ranking. Modification times give no proof of last use. Measurements
+may be cached locally for two minutes. Explicit paths bypass that cache.
+Each JSON report includes `volumes`, `items`, `measured_at`, `cached` and
+`warnings`. File sizes exclude directory overhead. Where available,
+`allocated_bytes` counts hard links once and `estimated_reclaimable_bytes`
+excludes multiply linked files. Null means unknown or unsuitable for an
+estimate. Clones and snapshots can reduce actual savings.
+
+`dev disk advise` favors SSDs for builds and frequently used models. Consider
+a separate disk for cold datasets only after backup. Below 10% or 20 GiB free
+triggers a warning, below 5% or 10 GiB is critical. macOS and Linux report
+volume relationships when available. Check `physical` and `backing_mount`
+before adding capacities. Windows retains logical scans with unknown device
+details. No disk command deletes or relocates files. Cache clear without
+`--dry-run` removes selected dev caches immediately.
